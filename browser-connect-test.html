@@ -1,8 +1,8 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>通信確認</title><style>body{font:16px system-ui;margin:24px;max-width:640px}button{font:inherit;padding:12px}pre{white-space:pre-wrap;background:#eee;padding:12px;color:#222}</style><h1>公式サイト通信確認</h1><p>過去の第1群期間の日程ページとrobots.txtのみを対象に、ブラウザから読み取れるか確認します。競走結果やオッズは取得しません。</p><button id="run">通信テスト開始</button><pre id="out">未実行</pre><script>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>通信確認</title><style>body{font:16px system-ui;margin:24px;max-width:640px}button{font:inherit;padding:12px}pre{white-space:pre-wrap;background:#eee;padding:12px;color:#222}</style><h1>公式サイト通信確認</h1><p>指定された出走表とオッズJS候補URLのHTTP応答だけを確認します。本文は読み取らず、競走結果は表示・保存しません。</p><button id="run">通信テスト開始</button><pre id="out">未実行</pre><script>
 document.getElementById('run').onclick=async function(){
 this.disabled=true;const out=document.getElementById('out');out.textContent='';
-for(const path of ['/robots.txt','/calendar/202609.do']){
+for(const path of ['/uma_shosai/2026112718080412.do','/oddsJS/2026112718080412.do']){
 const c=new AbortController();const timer=setTimeout(()=>c.abort(),15000);
-try{const r=await fetch('https://www.nankankeiba.com'+path,{mode:'cors',credentials:'omit',signal:c.signal,redirect:'error'});out.textContent+=path+' : HTTP '+r.status+' / CORS読み取り可能\n';if(r.ok){const b=await r.arrayBuffer();out.textContent+='読み取りサイズ: '+b.byteLength+' bytes\n';}}catch(e){out.textContent+=path+' : 読み取り不可 ('+e.name+')\n';}finally{clearTimeout(timer);}
+try{const r=await fetch('https://www.nankankeiba.com'+path,{mode:'cors',credentials:'omit',signal:c.signal,redirect:'error'});out.textContent+=path+' : HTTP '+r.status+' / CORS読み取り可能\n';if(r.body) await r.body.cancel();}catch(e){out.textContent+=path+' : 読み取り不可 ('+e.name+')\n';}finally{clearTimeout(timer);}
 }out.textContent+='終了。失敗の場合、CORS・通信拒否・リダイレクト等の区別はSafariだけではできません。';this.disabled=false;
 };</script></html>
