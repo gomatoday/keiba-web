@@ -43,9 +43,10 @@ button.ghR.selected{background:var(--acc);color:white;font-weight:700}.formation
 .formation .exact-formation{column-gap:.2em;row-gap:.25em}
 }
 .grade-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:.5em 0}.grade-filter label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}.grade-filter input{width:17px;height:17px;margin:0;accent-color:var(--acc)}.formation tr[hidden],.grade-empty[hidden]{display:none!important}
+.result-table [data-grade-value][hidden],.result-table [data-grade-dash][hidden]{display:none!important}
 </style></head><body><main>
 <h1>市場人気だけのフォーメーション表（南関）</h1>
-<div class="note">Version 16 ｜ 更新 2026/12/07 JST ｜ 研究Ver.3.1 ｜ 公式サイト直接取得版　自分用・試し</div>
+<div class="note">Version 17 ｜ 更新 2026/12/07 JST ｜ 研究Ver.3.1 ｜ 公式サイト直接取得版　自分用・試し</div>
 <section><h2>公式サイト直接取得（試作）</h2><p class="note">開催日・競馬場・レースを選択してください。URLによる直接指定も可能です。確定オッズも使用可能です。過去レースの表示は再現試験用です。結果はブラウザ内で取得・照合します。GitHub保存なし。</p><div class="row"><label for="meetDate">開催日</label><input id="meetDate" type="date"><button id="meetLoad">開催を検索</button></div><div id="meetList"></div><div id="raceList"></div><p id="meetStatus" role="status"></p><details><summary>URLで直接指定（予備）</summary><input id="directUrl" type="url" style="width:100%;font:inherit" placeholder="https://www.nankankeiba.com/uma_shosai/…"><button id="directRun">取得して表示</button></details><p id="selectedRace" class="note" aria-live="polite">レース未選択</p><button id="refreshOdds" disabled>オッズを再取得</button> <button id="refreshResult" disabled>結果を再取得</button><p id="resultStatus" class="note" role="status"></p><details><summary>取得データの検証</summary><p id="verifyStatus" class="note">未取得</p><p class="note">同じ取得データを再解析し、人気順位・枠・全券種の組番を照合します。従来版との実機比較ではありません。</p></details><p id="directStatus" role="status">初期化待ち</p></section>
 <section><div class="warn">第1群の確定人気で事後最適化した参考フォーメーションです。独立検証は未実施。締切前の人気は確定人気と異なる場合があります。</div></section><div id="out"></div><section><h2>保存済みデータ</h2><p class="note">過去にGitHubへ保存したデータは従来版で閲覧できます。</p><a href="./v50_market_form.html">従来版を開く</a></section><section><h2>このページについて</h2><p class="note">第一群の確定市場人気を用いた検証結果に基づき、頭数別・券種別に買い目を設定しています。</p><p class="note">単勝・複勝・馬連・馬単・ワイドは、的中率10%以上、回収率95%区間下限70%以上・上限100%以上を基本とした採用結果です。</p><p class="note">三連複は10点以内、的中率10%以上、回収率100%以上、回収率95%区間下限70%以上。ただし7頭立ては下限が最も高い買い目（57.59%）を採用しています。</p><p class="note">三連単は10点以内、的中率10%以上、回収率95%区間下限60%以上の採用結果です。</p><p class="note">枠連・枠単は実際の枠番号を使用し、的中率10%以上・回収率100%以上、かつ回収率95%区間下限60%以上または回収率200%以上の採用結果です。存在しない枠は除外します。</p><p class="note">対象は6〜16頭立て。能力指数や係数は使用せず、取得時点の単勝オッズから人気順位を算出します。同オッズの場合は馬番順とします。第一群の検証成績は独立検証によるものではありません。</p></section></main><script>window.addEventListener("error",function(e){document.getElementById("directStatus").textContent="JavaScriptエラー: "+e.message;});window.addEventListener("unhandledrejection",function(e){document.getElementById("directStatus").textContent="処理エラー: "+String(e.reason);});</script><script>
 const LT = (function(){
@@ -419,12 +420,22 @@ function forms(P,H,rid){const entries=Object.entries(P||{}).map(([n,k])=>[+n,+k]
 function g1StatsHtml(F){const pct=v=>Number(v).toFixed(2)+"%";let h='<details class="g1stats"><summary>第一群の探索成績（'+escH(F[0].venue)+'・'+F[0].heads+'頭立て）<span class="g1arrow" aria-hidden="true"></span></summary><div class="scroll"><table><thead><tr><th class="l">券種</th><th>評価</th><th>レース数</th><th>的中数</th><th>最大点数</th><th>的中率</th><th>回収率</th><th>95%下限</th></tr></thead><tbody>';for(const f of F){const d=f.d;const cells=d?[d.tier,d.n,d.hits,d.points,pct(d.hit),pct(d.roi),pct(d.low)]:Array(7).fill("-");h+='<tr><td class="l">'+f.kind+'</td>'+cells.map(v=>'<td>'+v+'</td>').join("")+'</tr>';}return h+'</tbody></table></div><p class="note">第一群：2025/01/01～2025/12/31。最大払戻1レースを0円として集計。A：95%下限100%以上、B：設定払戻率以上。独立検証前の探索成績であり、将来の収益を保証しません。枠券種は実購入点数が変動します。</p></details>';}
 const boughtKey=(rid,kind)=>"market_bought_v31:"+rid+":"+kind;
 const bought=(rid,kind)=>{try{return localStorage.getItem(boughtKey(rid,kind))==="1"}catch(e){return false}};
-const gradeFilter={A:true,B:true};
+const gradeFilter={A:true,B:false};
 function gradeVisible(grade,filter){return (grade==="A"||grade==="B")&&filter[grade]===true;}
 function gradeFilterHtml(){return '<div class="grade-filter" role="group" aria-label="評価で絞り込み"><label><input type="checkbox" data-grade-filter="A" '+(gradeFilter.A?'checked':'')+'>評価A</label><label><input type="checkbox" data-grade-filter="B" '+(gradeFilter.B?'checked':'')+'>評価B</label></div>';}
-function applyGradeFilter(sec){let count=0;for(const row of sec.querySelectorAll(".formation tr[data-grade]")){const show=gradeVisible(row.dataset.grade,gradeFilter);row.hidden=!show;if(show)count++;}const empty=sec.querySelector(".grade-empty");if(empty)empty.hidden=count>0;for(const c of sec.querySelectorAll("input[data-grade-filter]"))c.checked=gradeFilter[c.dataset.gradeFilter];}
+function syncGradeResults(sec,filter){
+  const purchase=new Map([...sec.querySelectorAll(".formation input[data-buy]")].map(c=>[c.dataset.buy,c.checked]));
+  for(const row of sec.querySelectorAll(".result-table tr[data-result-grade]")){
+    const active=gradeVisible(row.dataset.resultGrade,filter);
+    row.classList.toggle("hit",active&&row.dataset.resultHit==="1");
+    row.classList.toggle("purchased",active&&purchase.get(row.dataset.kind)===true);
+    for(const el of row.querySelectorAll("[data-grade-value]"))el.hidden=!active;
+    for(const el of row.querySelectorAll("[data-grade-dash]"))el.hidden=active;
+  }
+}
+function applyGradeFilter(sec){let count=0;for(const row of sec.querySelectorAll(".formation tr[data-grade]")){const show=gradeVisible(row.dataset.grade,gradeFilter);row.hidden=!show;if(show)count++;}const empty=sec.querySelector(".grade-empty");if(empty)empty.hidden=count>0;for(const c of sec.querySelectorAll("input[data-grade-filter]"))c.checked=gradeFilter[c.dataset.gradeFilter];syncGradeResults(sec,gradeFilter);}
 function bindGradeFilter(sec){for(const c of sec.querySelectorAll("input[data-grade-filter]"))c.onchange=()=>{gradeFilter[c.dataset.gradeFilter]=c.checked;for(const el of document.querySelectorAll("#out section"))applyGradeFilter(el);};applyGradeFilter(sec);}
-function bindBought(sec,rid){bindGradeFilter(sec);for(const c of sec.querySelectorAll("input[data-buy]")){c.onchange=()=>{try{localStorage.setItem(boughtKey(rid,c.dataset.buy),c.checked?"1":"0")}catch(e){}for(const row of sec.querySelectorAll("tr[data-kind]"))if(row.dataset.kind===c.dataset.buy)row.classList.toggle("purchased",c.checked);};}}
+function bindBought(sec,rid){bindGradeFilter(sec);for(const c of sec.querySelectorAll("input[data-buy]")){c.onchange=()=>{try{localStorage.setItem(boughtKey(rid,c.dataset.buy),c.checked?"1":"0")}catch(e){}syncGradeResults(sec,gradeFilter);};}}
 function exactFormations(tickets){
   if(!tickets.length)return [];
   const tuples=tickets.map(t=>t.split("-").map(Number));
@@ -496,17 +507,19 @@ function resultHtml(J,rid){
     const first=!seen.has(x.kind), f=F.get(x.kind);
     const label=KN[x.kind]||x.kind, r=f&&f.T.length?hitOf(Rz,f.kind,f.T):null;
     const rowHit=!!(r&&r.hit.includes(ckey(x.kind,x.combo)));
-    h+='<tr data-kind="'+escH(label)+'" class="'+(f&&f.T.length&&bought(rid,label)?'purchased ':'')+(rowHit?'hit':'')+'"><td class="l">'+(first?escH(label):"")+'</td><td class="l">'+escH(x.combo)+'</td><td>'+(Number.isFinite(x.pay)?x.pay.toLocaleString()+"円":"")+'</td><td>'+escH(x.pop||"")+'</td>';
+    const grade=f&&f.T.length&&f.d?f.d.tier:"", active=gradeVisible(grade,gradeFilter);
+    const filteredValue=v=>'<span data-grade-value '+(active?"":"hidden")+'>'+v+'</span><span data-grade-dash '+(active?"hidden":"")+'>-</span>';
+    h+='<tr data-kind="'+escH(label)+'" data-result-grade="'+grade+'" data-result-hit="'+(rowHit?"1":"0")+'" class="'+(active&&bought(rid,label)?'purchased ':'')+(active&&rowHit?'hit':'')+'"><td class="l">'+(first?escH(label):"")+'</td><td class="l">'+escH(x.combo)+'</td><td>'+(Number.isFinite(x.pay)?x.pay.toLocaleString()+"円":"")+'</td><td>'+escH(x.pop||"")+'</td>';
     if((x.kind==="fuku"||x.kind==="wide")){
-      h+='<td>'+(r&&r.sold?(rowHit?'<b class="hit-label">的中</b>':(r.hit.length?"":first?"不的中":"")):"-")+'</td>';
-      if(first)h+='<td rowspan="'+counts.get(x.kind)+'">'+(r&&r.sold?f.T.length:"-")+'</td>';
+      h+='<td>'+filteredValue(r&&r.sold?(rowHit?'<b class="hit-label">的中</b>':(r.hit.length?"":first?"不的中":"")):"-")+'</td>';
+      if(first)h+='<td rowspan="'+counts.get(x.kind)+'">'+filteredValue(r&&r.sold?f.T.length:"-")+'</td>';
     }else if(first){
       const cells=r&&r.sold?[r.hit.length?'<b class="hit-label">的中</b>':'不的中',f.T.length]:["-","-"];
-      h+=cells.map(v=>'<td rowspan="'+counts.get(x.kind)+'">'+v+'</td>').join("");
+      h+=cells.map(v=>'<td rowspan="'+counts.get(x.kind)+'">'+filteredValue(v)+'</td>').join("");
     }
     seen.add(x.kind);h+='</tr>';
   }
-  h+='</tbody></table></div><p class="note">表示時の人気による買い目を照合（枠券種は枠人気から実枠番号へ変換）。1点100円。結果・点数は券種ごとの集計（複勝・ワイドの的中表示は組番ごと）。青は購入、薄赤は的中（購入済みは左端に青線）。買い目なしは「-」。</p>'+(Rz.memo?'<p class="note">備考: '+escH(Rz.memo)+'</p>':'');
+  h+='</tbody></table></div><p class="note">表示時の人気による買い目を照合（枠券種は枠人気から実枠番号へ変換）。1点100円。結果・点数は券種ごとの集計（複勝・ワイドの的中表示は組番ごと）。選択中の評価のみ網掛け・結果・点数を表示します。青は購入、薄赤は的中（購入済みは左端に青線）。非表示の評価や買い目なしは「-」。</p>'+(Rz.memo?'<p class="note">備考: '+escH(Rz.memo)+'</p>':'');
   return h;
 }
 function raceHtml(J,rid){const I=J.info;return '<h2>'+escH((I.r_venue||"")+" "+I.r_rno+"R　"+I.r_surface+I.r_dist+"m・"+Object.keys(J.pops).length+"頭")+'<br><span class="rid">'+escH(rid+"　発走 "+I.r_post_time+"　"+I.r_title_raw)+'</span></h2><p class="note">oddsJS: 更新 '+escH(J.odds.update)+'（状態 '+escH(J.odds.status)+'）</p>'+popFormHtml(J.pops,J.odds,rid,J.frames)+resultHtml(J,rid);}
