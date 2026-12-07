@@ -1,0 +1,56 @@
+{
+  "version": "3.1",
+  "status": "exploration_only",
+  "data": "group1 2025-01-01 through 2025-12-31; 2026 and group2/group3 not used",
+  "unit_yen": 100,
+  "min_adjusted_hit_pct": 10,
+  "min_adjusted_roi_pct": 100,
+  "max_payout_adjustment": "zero the largest race-level total payout; keep stakes and race count",
+  "ci": "two-sided 95% Student t interval on race-level returns",
+  "point_caps": {
+    "tan": "floor(heads/5)",
+    "fuku": "floor(heads/5)",
+    "umaren": 10,
+    "umatan": 10,
+    "wide": 10,
+    "sanrenpuku": 20,
+    "sanrentan": 20,
+    "wakuren": 10,
+    "wakutan": 10
+  },
+  "tier_A_min_ci": 100,
+  "tier_B_min_ci": {
+    "tan": 80,
+    "fuku": 80,
+    "umaren": 75,
+    "umatan": 75,
+    "wide": 75,
+    "sanrenpuku": 72.5,
+    "sanrentan": 72.5,
+    "wakuren": 75,
+    "wakutan": 75
+  },
+  "selection_order": [
+    "tier A before B",
+    "adjusted_roi_pct descending",
+    "adjusted_ci_low descending",
+    "points ascending",
+    "bets lexical ascending"
+  ],
+  "scope": "2025 explored candidates only; Oi/Kawasaki new searches using same method as Funabashi",
+  "current_master": "nankan_current_bets_2025.csv",
+  "venues_completed": [
+    "浦和",
+    "船橋",
+    "大井",
+    "川崎"
+  ],
+  "frame_bet_basis": "rank each occupied frame by its best horse final win popularity, ascending; not market popularity of frame pair",
+  "frame_availability": "skip unavailable combinations; same frame only if at least 2 starters in frame; every eligible race must have >=1 purchased ticket for a candidate",
+  "frame_ci": "two-sided 95% Student t delta-method ratio interval using race-level payout and actual ticket count; equal-stake equivalent to existing method",
+  "frame_scope": "same 2025 group1 race IDs; observed positive and verified frame payouts only; no 2026 evaluation",
+  "frame_search": "all 1- and 2-point sets, BOX, axis, exclusion, multi-start greedy search; not exhaustive for larger sets",
+  "frame_candidates": 29,
+  "current_total": 166,
+  "frame_special_rate_note": "standard payout rate 75%; actual recorded payouts may contain promotional uplift"
+}
