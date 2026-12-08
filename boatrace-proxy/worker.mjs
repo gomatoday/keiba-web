@@ -5,7 +5,7 @@ const UPSTREAM='https://www.boatrace.jp/owpc/pc/race/oddstf';
 const SIX=[1,2,3,4,5,6];
 const jstDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'');
 function plain(html){
- return html.replace(/<!--[\s\S]*?-->/g,'').replace(/<[^>]*>/g,'').replace(/&nbsp;|&#160;|&#xA0;/gi,' ').replace(/&#(\d+);/g,(_,n)=>Number(n)<=65535?String.fromCharCode(Number(n)):'').replace(/[\s\u3000]+/g,' ').trim();
+ return html.replace(/<!--[\s\S]*?-->/g,'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;|&#xA0;/gi,' ').replace(/&#(\d+);/g,(_,n)=>Number(n)<=65535?String.fromCharCode(Number(n)):'').replace(/[\s\u3000]+/g,' ').trim();
 }
 export function parseOfficialOdds(html){
  const visible=plain(html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,''));
