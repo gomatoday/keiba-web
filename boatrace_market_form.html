@@ -63,7 +63,7 @@ function getRace(data,v,rn,date){const x=data?.programs?.stadiums?.[String(v)]?.
 function positiveOdds(a){return Array.isArray(a)&&a.length===6&&a.every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=1)}
 function rankMap(a){if(!positiveOdds(a))return null;return a.map(x=>1+a.filter(y=>y<x).length)}
 function isPermutation(a){return Array.isArray(a)&&a.length===6&&[...a].sort((a,b)=>a-b).every((x,i)=>x===i+1)}
-function extractCourse(part,v,rn,date){if(!matchRace(part,v,rn,date))return null;const m=six.map(b=>part.racers?.[b]?.course_number);return isPermutation(m)?m:null}
+function extractCourse(part,v,rn,date){if(!matchRace(part,v,rn,date))return null;if(!six.every(b=>part.racers?.[b]?.entry_number===b))return null;const m=six.map(b=>part.racers[b].course_number);return isPermutation(m)?m:null}
 function mapFromOrder(order){if(!isPermutation(order))return null;return six.map(b=>order.indexOf(b)+1)}
 function canon(t,ordered){return (ordered?t:[...t].sort((a,b)=>a-b)).join(ordered?'-':'=')}
 function expand(r,b,map){
@@ -88,7 +88,7 @@ function candidateVenues(){return [...schedules.keys()].filter(v=>!$('onlyQualif
 function resetMapping(){raceGeneration++;manualOdds=null;manualMap=null;officialOdds=null;$('courseInput').value='';for(const b of six)$('odds'+b).value=''}
 function selectVenue(v){if(venue!==v){venue=v;race=null;resetMapping()}render()}
 function makeButtons(id,items,value,callback){$(id).replaceChildren();for(const [k,label] of items){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(value===k));b.onclick=()=>callback(k);$(id).append(b)}}
-function setMode(m){mode=m;render()}
+function setMode(m){mode=m;render();if(venue&&race&&mode!=='course'&&day===today()&&!turnData&&!manualOdds&&!officialOdds)tryOfficialOdds()}
 function buttons(){
  makeButtons('modes',modes,mode,setMode);
  const vlist=candidateVenues();if(!vlist.includes(venue)){venue=vlist[0]??null;race=null;resetMapping()}
