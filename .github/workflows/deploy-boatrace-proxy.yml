@@ -42,12 +42,34 @@ jobs:
             echo "CLOUDFLARE_ACCOUNT_ID is present"
           fi
           exit "$missing"
+      - name: Validate Cloudflare account access
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'NODE'
+          const id=process.env.CLOUDFLARE_ACCOUNT_ID;
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          const valid=/^[0-9a-f]{32}$/i.test(id||'');
+          console.log('ACCOUNT_ID_FORMAT',valid?'valid':'invalid','length',id?.length||0);
+          if(!valid){process.exitCode=1;}
+          else {
+            try {
+              const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+id,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)});
+              const p=await r.json();
+              const codes=Array.isArray(p.errors)?p.errors.map(e=>e.code).filter(Number.isInteger):[];
+              console.log('ACCOUNT_ACCESS_HTTP',r.status,'success',p.success===true,'error_codes',JSON.stringify(codes));
+              if(!r.ok||p.success!==true||p.result?.id!==id)process.exitCode=1;
+            }catch(e){console.log('ACCOUNT_ACCESS_NETWORK_ERROR',e.name);process.exitCode=1;}
+          }
+          NODE
       - name: Deploy dedicated Worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: boatrace-proxy
+          wranglerVersion: '4.172.1'
           command: deploy
       - name: Verify deployed official odds and exhibition endpoints
         shell: bash
