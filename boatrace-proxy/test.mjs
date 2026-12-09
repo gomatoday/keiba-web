@@ -31,27 +31,3 @@ assert.equal(called,'https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd='+day+'&
 assert.deepEqual((await preview.json()).order,[1,3,2,4,6,5]);
 globalThis.fetch=oldFetch;
 console.log('OFFICIAL_PREVIEW_RELAY_TEST_OK');
-// One-day diagnostic requested for Toda 1R, no raw data stored or republished.
-// This is not used to generate any live predictions or to poll the source.
-if(day==='20261209'){
- const root='https://www.boatrace.jp/owpc/pc/race/';
- for(const [kind,parser] of [['oddstf',parseOfficialOdds],['beforeinfo',parseOfficialPreview]]){
-  try{
-   const response=await fetch(root+kind+'?hd=20261209&jcd=02&rno=1',{redirect:'manual',signal:AbortSignal.timeout(8000),headers:{Accept:'text/html','Accept-Language':'ja'}});
-   console.log('TODA1R_OFFICIAL',kind,'HTTP',response.status,'CORS',response.headers.get('access-control-allow-origin')||'none');
-   if(response.ok){
-    try{const p=parser(await response.text());console.log('TODA1R_PARSE',kind,kind==='oddstf'?JSON.stringify({valid:p.values.filter(x=>typeof x==='number'&&x>=1).length,fixed:p.fixed,updated:p.updated}):JSON.stringify({complete:p.order.length===6}));}
-    catch(e){console.log('TODA1R_PARSE',kind,e.message)}
-   }
-  }catch(e){console.log('TODA1R_OFFICIAL',kind,'NETWORK_ERROR',e.cause?.code||e.name);}
- }
- try{
-  const response=await fetch('https://boatraceopenapi.github.io/api/v1/today.json',{signal:AbortSignal.timeout(8000)});
-  console.log('TODA1R_OPEN_API_HTTP',response.status);
-  if(response.ok){const j=await response.json();const x=j?.programs?.stadiums?.['2']?.races?.['1'];console.log('TODA1R_OPEN_API',JSON.stringify({date:x?.date??null,stadium:x?.stadium_number??null,race:x?.race_number??null,closed_at:x?.closed_at??null,previewComplete:x?.date==='2026-12-09'&&[1,2,3,4,5,6].every(b=>Number.isInteger(x.preview?.racers?.[b]?.course_number)),resultPresent:x?.date==='2026-12-09'&&[1,2,3,4,5,6].some(b=>x.result?.racers?.[b]?.place_number!=null)}));}
- }catch(e){console.log('TODA1R_OPEN_API','NETWORK_ERROR',e.cause?.code||e.name)}
- try{
-  const response=await fetch('https://boatrace-data-proxy.gomagomatoday.workers.dev/odds?hd=20261209&jcd=02&rno=1',{signal:AbortSignal.timeout(8000)});
-  console.log('TODA1R_RELAY_HTTP',response.status);
- }catch(e){console.log('TODA1R_RELAY','NETWORK_ERROR',e.cause?.code||e.name)}
-}

@@ -79,13 +79,13 @@ jobs:
           const expectedOrigin='https://gomatoday.github.io';
           const hd='20261209',jcd='02',rno='1';
           let failures=0;
-          for (const [kind,sourcePath] of [['odds','oddstf'],['preview','beforeinfo']]) {
+          await Promise.all([['odds','oddstf'],['preview','beforeinfo']].map(async ([kind,sourcePath]) => {
             try {
               const q=new URLSearchParams({hd,jcd,rno});
-              const response=await fetch(base+'/'+kind+'?'+q,{headers:{Origin:expectedOrigin},signal:AbortSignal.timeout(15000)});
+              const response=await fetch(base+'/'+kind+'?'+q,{headers:{Origin:expectedOrigin},signal:AbortSignal.timeout(26000)});
               console.log('LIVE_RELAY_HTTP',kind,response.status,'CORS',response.headers.get('access-control-allow-origin'));
               if(!response.ok) {
-                let code='unknown';try{const body=await response.json();if(typeof body.error==='string'&&/^[a-z0-9_]+$/.test(body.error))code=body.error}catch{}
+                let code='unknown';try{const body=await response.json();if(typeof body.error==='string'&&/^[a-z0-9_]+$/.test(body.error))code=body.error;console.log('LIVE_RELAY_DIAG',kind,JSON.stringify({phase:body.phase,elapsedMs:body.elapsedMs}))}catch{}
                 throw Error('HTTP '+response.status+' '+code);
               }
               const p=await response.json();
@@ -98,6 +98,34 @@ jobs:
                 console.log('LIVE_RELAY_VALID',kind,JSON.stringify({order:p.order,fetchedAt:p.fetchedAt}));
               }
             }catch(e){failures++;console.log('LIVE_RELAY_ERROR',kind,e.message);}
-          }
+          }));
           if(failures)process.exitCode=1;
           NODE
+
+  compare-transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Compare official PC connection and existing JRA relay
+        shell: bash
+        run: |
+          set +e
+          # One request per endpoint, without redirects, retries or browser impersonation.
+          probe() {
+            local label="$1" url="$2" file
+            file="$(mktemp)"
+            echo "TRANSPORT_START $label"
+            curl --silent --show-error --connect-timeout 12 --max-time 20 --output "$file" \
+              --write-out "TRANSPORT $label http=%{http_code} dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect} first_byte=%{time_starttransfer} total=%{time_total} size=%{size_download}\n" \
+              "$url"
+            local rc=$?
+            if [[ "$label" == "JRA_RELAY" && "$rc" == "0" ]]; then
+              node -e 'try{const x=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); console.log("JRA_RELAY_PAYLOAD",typeof x.html==="string"&&x.html.length>0)}catch{console.log("JRA_RELAY_PAYLOAD",false)}' "$file"
+            fi
+            echo "TRANSPORT_EXIT $label $rc"
+            rm -f "$file"
+          }
+          probe BOAT_ODDS 'https://www.boatrace.jp/owpc/pc/race/oddstf?hd=20261209&jcd=02&rno=1' &
+          probe BOAT_PREVIEW 'https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261209&jcd=02&rno=1' &
+          probe JRA_RELAY 'https://jra-data-proxy.gomagomatoday.workers.dev/page?type=D' &
+          wait

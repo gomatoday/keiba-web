@@ -57,14 +57,16 @@ export default {
   const hd=u.searchParams.get('hd'),jcd=u.searchParams.get('jcd'),rno=u.searchParams.get('rno');
   if(!validDate(hd)||!/^(0[1-9]|1[0-9]|2[0-4])$/.test(jcd)||!/^(?:[1-9]|1[0-2])$/.test(rno))return response({error:'invalid_race'},400);
   const source=UPSTREAM+(u.pathname==='/odds'?'oddstf':'beforeinfo')+'?'+new URLSearchParams({hd,jcd,rno});
+  const started=Date.now();let phase='response_headers';
   try{
-   const res=await fetch(source,{method:'GET',redirect:'manual',headers:{'Accept':'text/html','Accept-Language':'ja'},signal:AbortSignal.timeout(8000)});
-   if(!res.ok)return response({error:'official_http_'+res.status},502);
+   const res=await fetch(source,{method:'GET',redirect:'manual',headers:{'Accept':'text/html','Accept-Language':'ja'},signal:AbortSignal.timeout(20000)});
+   if(!res.ok)return response({error:'official_http_'+res.status,phase,elapsedMs:Date.now()-started},502);
    if(!res.headers.get('content-type')?.includes('text/html'))return response({error:'official_content_type'},502);
-   const html=await res.text();
+   phase='response_body';const html=await res.text();
+   phase='parse';
    if(html.length>2000000)return response({error:'official_response_too_large'},502);
    const parsed=u.pathname==='/odds'?parseOfficialOdds(html):parseOfficialPreview(html);
-   return response({hd,jcd,rno,source,fetchedAt:new Date().toISOString(),...parsed});
-  }catch(e){return response({error:e.name==='TimeoutError'?'official_timeout':['official_odds_table_unavailable','official_preview_unavailable'].includes(e.message)?e.message:'official_fetch_or_parse_failed'},502)}
+   return response({hd,jcd,rno,source,fetchedAt:new Date().toISOString(),...parsed,elapsedMs:Date.now()-started});
+  }catch(e){return response({error:e.name==='TimeoutError'?'official_timeout':['official_odds_table_unavailable','official_preview_unavailable'].includes(e.message)?e.message:'official_fetch_or_parse_failed',phase,elapsedMs:Date.now()-started},502)}
  }
 };
