@@ -71,10 +71,12 @@ jobs:
             assert.equal(await countVisible('.payout-table tr.hit'),0);
             await page.locator('#labGrade [data-grade-filter="A"]').check();
             await page.locator('#labGrade [data-grade-filter="B"]').check();
-            const saved=await page.locator('.bet-table input[data-key]').first();
-            await saved.check();
+            const saved=page.locator('.bet-table input[data-key]').first();
+            const savedKind=await saved.getAttribute('data-kind');
+            const savedStable=page.locator('.bet-table input[data-kind="'+savedKind+'"]');
+            await savedStable.check();
             assert.ok(await page.evaluate(()=>kinds.some(k=>!!savedPurchase(current.card,k))));
-            await page.locator('.bet-table input[data-key]:checked').first().uncheck();
+            await savedStable.uncheck();
             assert.equal(await page.evaluate(()=>kinds.some(k=>!!savedPurchase(current.card,k))),false);
             for(const size of [{width:320,height:800},{width:375,height:812},{width:390,height:844},{width:768,height:1024},{width:1024,height:768},{width:1440,height:900}]){
               await page.setViewportSize(size);
