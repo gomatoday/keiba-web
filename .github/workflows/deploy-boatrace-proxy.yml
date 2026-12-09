@@ -71,7 +71,7 @@ jobs:
           workingDirectory: boatrace-proxy
           wranglerVersion: '4.172.1'
           command: deploy
-      - name: Verify deployed official odds and exhibition endpoints
+      - name: Verify deployed official odds, exhibition and result endpoints
         shell: bash
         run: |
           node --input-type=module <<'NODE'
@@ -79,7 +79,7 @@ jobs:
           const expectedOrigin='https://gomatoday.github.io';
           const hd='20261209',jcd='02',rno='1';
           let failures=0;
-          await Promise.all([['odds','oddstf'],['preview','beforeinfo']].map(async ([kind,sourcePath]) => {
+          await Promise.all([['odds','oddstf'],['preview','beforeinfo'],['result','raceresult']].map(async ([kind,sourcePath]) => {
             try {
               const q=new URLSearchParams({hd,jcd,rno});
               const response=await fetch(base+'/'+kind+'?'+q,{headers:{Origin:expectedOrigin},signal:AbortSignal.timeout(26000)});
@@ -93,6 +93,9 @@ jobs:
               if(kind==='odds'){
                 if(!Array.isArray(p.values)||p.values.length!==6||!p.values.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=1)||typeof p.fixed!=='boolean')throw Error('six valid odds unavailable');
                 console.log('LIVE_RELAY_VALID',kind,JSON.stringify({values:p.values,fixed:p.fixed,updated:p.updated,fetchedAt:p.fetchedAt}));
+              }else if(kind==='result'){
+                const boats=Object.values(p.racers||{});if(p.complete!==true||boats.length!==6||Object.keys(p.payouts||{}).length!==7)throw Error('complete official result unavailable '+JSON.stringify({racers:boats.length,course:boats.map(b=>b.course_number),refunds:p.refunds,payouts:Object.keys(p.payouts||{})}));
+                console.log('LIVE_RELAY_VALID',kind,JSON.stringify({finish:boats.sort((a,b)=>a.place_number-b.place_number).map(b=>b.entry_number),course:boats.sort((a,b)=>a.course_number-b.course_number).map(b=>b.entry_number),trifecta:p.payouts.trifecta,fetchedAt:p.fetchedAt}));
               }else{
                 if(!Array.isArray(p.order)||p.order.length!==6||[...p.order].sort((a,b)=>a-b).some((x,i)=>x!==i+1))throw Error('six valid exhibition positions unavailable');
                 console.log('LIVE_RELAY_VALID',kind,JSON.stringify({order:p.order,fetchedAt:p.fetchedAt}));
