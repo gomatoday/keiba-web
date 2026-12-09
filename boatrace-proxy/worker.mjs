@@ -1,7 +1,7 @@
 // Read-only official BOAT RACE single-win odds relay.
 // No betting actions, storage, or arbitrary destinations.
 const ORIGIN='https://gomatoday.github.io';
-const UPSTREAM='https://www.boatrace.jp/owpc/pc/race/oddstf';
+const UPSTREAM='https://www.boatrace.jp/owpc/pc/race/';
 const SIX=[1,2,3,4,5,6];
 const jstDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'');
 function plain(html){
@@ -27,6 +27,16 @@ export function parseOfficialOdds(html){
  }
  throw Error('official_odds_table_unavailable');
 }
+export function parseOfficialPreview(html){
+ // The six boat-image rows of the official start exhibition are ordered by course, not boat number.
+ const matches=[...html.matchAll(/<span\b[^>]*class\s*=\s*["'][^"']*\btable1_boatImage1Number\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi)];
+ const order=matches.map(m=>Number(plain(m[1])));
+ if(order.length!==6||[...order].sort((a,b)=>a-b).some((b,i)=>b!==i+1))throw Error('official_preview_unavailable');
+ // Avoid an unannounced/default drawing: require six start exhibition timing elements.
+ const times=[...html.matchAll(/<span\b[^>]*class\s*=\s*["'][^"']*\btable1_boatImage1Time\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi)].map(m=>plain(m[1]));
+ if(times.length!==6||!times.every(t=>/^(?:F\.?\s*)?(?:\d+\.\d+|\.\d+)$|^L$/.test(t)))throw Error('official_preview_unavailable');
+ return {order};
+}
 function validDate(hd){
  if(!/^\d{8}$/.test(hd)||hd<'20100101'||hd>jstDate())return false;
  const d=new Date(hd.slice(0,4)+'-'+hd.slice(4,6)+'-'+hd.slice(6,8)+'T00:00:00Z');
@@ -39,22 +49,22 @@ export default {
  async fetch(request){
   const u=new URL(request.url);
   if(request.method!=='GET')return response({error:'method_not_allowed'},405);
-  if(u.pathname!=='/odds')return response({error:'not_found'},404);
+  if(!['/odds','/preview'].includes(u.pathname))return response({error:'not_found'},404);
   const origin=request.headers.get('Origin');
   if(origin&&origin!==ORIGIN)return response({error:'origin_not_allowed'},403);
   const allowed=['hd','jcd','rno'];
   if([...u.searchParams.keys()].some(k=>!allowed.includes(k))||allowed.some(k=>u.searchParams.getAll(k).length!==1))return response({error:'invalid_parameters'},400);
   const hd=u.searchParams.get('hd'),jcd=u.searchParams.get('jcd'),rno=u.searchParams.get('rno');
   if(!validDate(hd)||!/^(0[1-9]|1[0-9]|2[0-4])$/.test(jcd)||!/^(?:[1-9]|1[0-2])$/.test(rno))return response({error:'invalid_race'},400);
-  const source=UPSTREAM+'?'+new URLSearchParams({hd,jcd,rno});
+  const source=UPSTREAM+(u.pathname==='/odds'?'oddstf':'beforeinfo')+'?'+new URLSearchParams({hd,jcd,rno});
   try{
    const res=await fetch(source,{method:'GET',redirect:'manual',headers:{'Accept':'text/html','Accept-Language':'ja'},signal:AbortSignal.timeout(8000)});
    if(!res.ok)return response({error:'official_http_'+res.status},502);
    if(!res.headers.get('content-type')?.includes('text/html'))return response({error:'official_content_type'},502);
    const html=await res.text();
    if(html.length>2000000)return response({error:'official_response_too_large'},502);
-   const odds=parseOfficialOdds(html);
-   return response({hd,jcd,rno,source,fetchedAt:new Date().toISOString(),...odds});
-  }catch(e){return response({error:e.name==='TimeoutError'?'official_timeout':e.message==='official_odds_table_unavailable'?'official_odds_table_unavailable':'official_fetch_or_parse_failed'},502)}
+   const parsed=u.pathname==='/odds'?parseOfficialOdds(html):parseOfficialPreview(html);
+   return response({hd,jcd,rno,source,fetchedAt:new Date().toISOString(),...parsed});
+  }catch(e){return response({error:e.name==='TimeoutError'?'official_timeout':['official_odds_table_unavailable','official_preview_unavailable'].includes(e.message)?e.message:'official_fetch_or_parse_failed'},502)}
  }
 };
