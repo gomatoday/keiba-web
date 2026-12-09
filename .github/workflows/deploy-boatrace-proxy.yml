@@ -15,9 +15,6 @@ jobs:
   test-and-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,20 +23,59 @@ jobs:
       - name: Test official odds relay
         run: node boatrace-proxy/test.mjs
       - name: Check deployment credentials
-        id: credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
-          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Cloudflare repository secrets are missing. Worker not deployed."
+          missing=0
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is missing or empty"
+            missing=1
           else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "CLOUDFLARE_API_TOKEN is present"
           fi
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID is missing or empty"
+            missing=1
+          else
+            echo "CLOUDFLARE_ACCOUNT_ID is present"
+          fi
+          exit "$missing"
       - name: Deploy dedicated Worker
-        if: steps.credentials.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: boatrace-proxy
           command: deploy
+      - name: Verify deployed official odds and exhibition endpoints
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const base='https://boatrace-data-proxy.gomagomatoday.workers.dev';
+          const expectedOrigin='https://gomatoday.github.io';
+          const hd='20261209',jcd='02',rno='1';
+          let failures=0;
+          for (const [kind,sourcePath] of [['odds','oddstf'],['preview','beforeinfo']]) {
+            try {
+              const q=new URLSearchParams({hd,jcd,rno});
+              const response=await fetch(base+'/'+kind+'?'+q,{headers:{Origin:expectedOrigin},signal:AbortSignal.timeout(15000)});
+              console.log('LIVE_RELAY_HTTP',kind,response.status,'CORS',response.headers.get('access-control-allow-origin'));
+              if(!response.ok) {
+                let code='unknown';try{const body=await response.json();if(typeof body.error==='string'&&/^[a-z0-9_]+$/.test(body.error))code=body.error}catch{}
+                throw Error('HTTP '+response.status+' '+code);
+              }
+              const p=await response.json();
+              if(response.headers.get('access-control-allow-origin')!==expectedOrigin||p.hd!==hd||p.jcd!==jcd||p.rno!==rno||p.source!=='https://www.boatrace.jp/owpc/pc/race/'+sourcePath+'?'+q||!Number.isFinite(Date.parse(p.fetchedAt)))throw Error('invalid identity, source, timestamp or CORS');
+              if(kind==='odds'){
+                if(!Array.isArray(p.values)||p.values.length!==6||!p.values.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=1)||typeof p.fixed!=='boolean')throw Error('six valid odds unavailable');
+                console.log('LIVE_RELAY_VALID',kind,JSON.stringify({values:p.values,fixed:p.fixed,updated:p.updated,fetchedAt:p.fetchedAt}));
+              }else{
+                if(!Array.isArray(p.order)||p.order.length!==6||[...p.order].sort((a,b)=>a-b).some((x,i)=>x!==i+1))throw Error('six valid exhibition positions unavailable');
+                console.log('LIVE_RELAY_VALID',kind,JSON.stringify({order:p.order,fetchedAt:p.fetchedAt}));
+              }
+            }catch(e){failures++;console.log('LIVE_RELAY_ERROR',kind,e.message);}
+          }
+          if(failures)process.exitCode=1;
+          NODE
