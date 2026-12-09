@@ -55,11 +55,11 @@ jobs:
           if(!valid){process.exitCode=1;}
           else {
             try {
-              const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+id,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)});
+              const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+id+'/workers/scripts',{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)});
               const p=await r.json();
               const codes=Array.isArray(p.errors)?p.errors.map(e=>e.code).filter(Number.isInteger):[];
               console.log('ACCOUNT_ACCESS_HTTP',r.status,'success',p.success===true,'error_codes',JSON.stringify(codes));
-              if(!r.ok||p.success!==true||p.result?.id!==id)process.exitCode=1;
+              if(!r.ok||p.success!==true||!Array.isArray(p.result))process.exitCode=1;
             }catch(e){console.log('ACCOUNT_ACCESS_NETWORK_ERROR',e.name);process.exitCode=1;}
           }
           NODE
