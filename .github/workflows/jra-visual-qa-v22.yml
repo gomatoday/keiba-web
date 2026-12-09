@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: a5ce77b388ed92dce0f83fd228507a8d5db27b61
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -18,6 +20,7 @@ jobs:
           cd "$RUNNER_TEMP"
           npm install --no-save --no-package-lock playwright@1.51.1
           command -v google-chrome
+          if ! fc-list :lang=ja | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk; fi
       - name: Test actual page in Chrome
         shell: bash
         run: |
@@ -94,6 +97,7 @@ jobs:
               assert.equal(x.chipOverflow,0,'formation chip clipping '+size.width);
               if(size.width===390||size.width===1440){
                 await page.evaluate(()=>scrollTo(0,0));
+                if(size.width===390)await page.locator('.bet-table').scrollIntoViewIfNeeded();
                 const img=await page.screenshot({type:'jpeg',quality:30});
                 console.log('SCREENSHOT_'+size.width+'='+img.toString('base64'));
               }
@@ -107,6 +111,7 @@ jobs:
             const response=await live.goto('https://gomatoday.github.io/keiba-web/jra_market_form.html?v=22',{waitUntil:'domcontentloaded',timeout:30000});
             assert.ok(response&&response.ok(),'public HTTP status');
             assert.match(await live.title(),/Version 22/);
+            assert.ok(await live.evaluate(()=>[...document.querySelectorAll('style')].some(x=>x.textContent.includes('Final compact desktop formation tracks'))),'public final revision');
             await live.waitForFunction(()=>!busy,{},{timeout:30000}).catch(()=>{});
             console.log('PUBLIC',JSON.stringify({http:response.status(),title:await live.title(),status:await live.locator('#status').textContent(),venueButtons:await live.locator('#meet button').count(),raceButtons:await live.locator('#race button').count(),pageErrors:liveErrors}));
             assert.deepEqual(liveErrors,[]);
