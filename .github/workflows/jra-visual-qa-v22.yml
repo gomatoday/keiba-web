@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a5ce77b388ed92dce0f83fd228507a8d5db27b61
+          ref: 6ccfb36ac491cfeabeacc5c1bf6c608075067194
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -37,7 +37,7 @@ jobs:
             await page.route('https://jra-data-proxy.gomagomatoday.workers.dev/**', route=>route.abort());
             await page.goto(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE,'jra_market_form.html')).href);
             await page.waitForFunction(()=>!busy);
-            assert.match(await page.title(), /Version 22/);
+            assert.match(await page.title(), /Version 24/);
             const selected=await page.evaluate(()=>{
               let best=null;
               for(const [v,ns] of Object.entries(DATA.patterns))for(const [n,ks] of Object.entries(ns)){
@@ -90,6 +90,13 @@ jobs:
                 const sr=sidebar.getBoundingClientRect(),dr=dashboard.getBoundingClientRect();
                 return {viewport,scroll:document.documentElement.scrollWidth,columns:dr.left>sr.right-1?2:1,sidebarPosition:getComputedStyle(sidebar).position,chipOverflow:[...document.querySelectorAll('.formation-numbers .horse-chip')].filter(el=>{const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return a.width>0&&a.right>b.right+1;}).length};
               });
+              const align=await page.evaluate(()=>{
+                const rows=[...document.querySelectorAll('.bet-table tr[data-grade]:not([hidden])')];
+                const origins=[1,2,3].map(pos=>rows.flatMap(r=>[...r.querySelectorAll('[data-position="'+pos+'"]')].map(e=>e.getBoundingClientRect().left)));
+                return origins.map(a=>({n:a.length,spread:Math.max(...a)-Math.min(...a)}));
+              });
+              console.log('ALIGN',size.width,JSON.stringify(align));
+              assert.ok(align.every(a=>a.n>0&&a.spread<1),'shared formation positions '+size.width);
               console.log('VIEWPORT',JSON.stringify(x));
               assert.ok(x.scroll<=x.viewport+1,'page horizontal overflow '+size.width);
               assert.equal(x.columns,size.width>850?2:1);
@@ -108,10 +115,10 @@ jobs:
             console.log('LOCAL_BROWSER_QA_PASS');
             const live=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
             const liveErrors=[];live.on('pageerror',e=>liveErrors.push(String(e)));
-            const response=await live.goto('https://gomatoday.github.io/keiba-web/jra_market_form.html?v=22',{waitUntil:'domcontentloaded',timeout:30000});
+            const response=await live.goto('https://gomatoday.github.io/keiba-web/jra_market_form.html?v=24',{waitUntil:'domcontentloaded',timeout:30000});
             assert.ok(response&&response.ok(),'public HTTP status');
-            assert.match(await live.title(),/Version 22/);
-            assert.ok(await live.evaluate(()=>[...document.querySelectorAll('style')].some(x=>x.textContent.includes('Final compact desktop formation tracks'))),'public final revision');
+            assert.match(await live.title(),/Version 24/);
+            assert.ok(await live.evaluate(()=>[...document.querySelectorAll('style')].some(x=>x.textContent.includes('Version 24: shared starting positions'))),'public final revision');
             await live.waitForFunction(()=>!busy,{},{timeout:30000}).catch(()=>{});
             console.log('PUBLIC',JSON.stringify({http:response.status(),title:await live.title(),status:await live.locator('#status').textContent(),venueButtons:await live.locator('#meet button').count(),raceButtons:await live.locator('#race button').count(),pageErrors:liveErrors}));
             assert.deepEqual(liveErrors,[]);
