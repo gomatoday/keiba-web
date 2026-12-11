@@ -1,0 +1,80 @@
+name: Verify individual ticket odds
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-ticket-odds.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --prefix /tmp/nar-test linkedom
+      - name: Official page and exact ticket lookup verification
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          const {DOMParser}=createRequire('/tmp/nar-test/package.json')('linkedom');
+          const html=fs.readFileSync('v50_market_form_direct.html','utf8');
+          const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+          for(const script of scripts)new Function(script);
+          const main=scripts.find(s=>s.includes('BEGIN NAR_SOURCE_V1'));
+          const doc=new DOMParser().parseFromString(html,'text/html');
+          const safe=main.replace('bindLabSidebar();bindMobileNav();setInterval(updateLabClock,1000);chooseSource(true);','bindLabSidebar();bindMobileNav();');
+          const wrapFetch=(url,opts={})=>fetch(url,{...opts,headers:{...opts.headers,Origin:'https://gomatoday.github.io'}});
+          const storage=new Map();
+          const ls={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),get length(){return storage.size;},key:i=>[...storage.keys()][i]};
+          const app=new Function('document','DOMParser','localStorage','fetch','window','setInterval',safe+'\nreturn {narDoc,narList,narOdds,narResolveTitle,narSingleTickets,narTicketPage,ticketKey,ticketQuote,ticketOddsHtml,collectTicketOdds,forms,raceHtml,LEDGER,DEBUT_LEDGER};')(doc,DOMParser,ls,wrapFetch,{},()=>0);
+          assert.equal(Object.keys(app.LEDGER).length,166);assert.equal(Object.keys(app.DEBUT_LEDGER).length,12);
+          const day='20261211',venue='19',race=12;
+          const m=app.narList(await app.narDoc('list',day,venue),{day,venue}).find(r=>r.race===race);
+          assert(m);
+          const single=await app.narDoc('odds',day,venue,race),verified=await app.narResolveTitle(single,m),od=app.narOdds(single,verified);
+          assert(od);
+          const result=app.narSingleTickets(single,verified);
+          assert.equal(Object.keys(result.tan.map).length,14);assert.equal(Object.keys(result.fuku.map).length,14);
+          console.log('SINGLE_ODDS_PASS',Object.keys(result.tan.map).length,Object.keys(result.fuku.map).length);
+          const all={...result};
+          for(const page of ['waku','umaren','umatan','wide','sanrenpuku','sanrentan']){
+            const d=await app.narDoc(page,day,venue,race),r=app.narTicketPage(d,verified,page);
+            for(const [k,q] of Object.entries(r)){assert(Object.keys(q.map).length>0,k+' empty');all[k]=q;console.log('TICKET_PAGE_PASS',k,Object.keys(q.map).length,q.stamp);}
+            assert.throws(()=>app.narTicketPage(d,{...verified,race:11},page),/照合失敗/);
+          }
+          const codes=['tan','fuku','wakuren','wakutan','umaren','umatan','wide','sanrenpuku','sanrentan'];
+          assert.equal(Object.keys(all).length,9);
+          // Compare every parsed ticket with the official table's own key and ensure no reverse-order conflation.
+          for(const k of codes){
+            const entries=Object.entries(all[k].map);assert(entries.length);
+            for(const [key,v] of entries){assert.equal(app.ticketKey(k,key),key);assert(v.low>=1&&v.high>=v.low);}
+            const [t,v]=entries[0],f={T:[t],code:k,frame:k.startsWith('waku'),ordered:['wakutan','umatan','sanrentan'].includes(k)};
+            const shown=app.ticketOddsHtml(f,{[k]:all[k]},od.frames);
+            assert(shown.includes('1/1点')&&shown.includes('倍'));
+          }
+          assert.equal(app.ticketKey('umaren','4-2'),'2-4');assert.equal(app.ticketKey('umatan','4-2'),'4-2');
+          assert.equal(app.ticketKey('sanrentan','3-2-1'),'3-2-1');assert.equal(app.ticketKey('sanrenpuku','3-2-1'),'1-2-3');
+          assert.deepEqual(app.ticketQuote('1.2-3.4',true),{low:1.2,high:3.4});assert.equal(app.ticketQuote('-',false),null);
+          assert.equal(app.ticketQuote('0.0'),null);assert.equal(app.ticketQuote('3.4-1.2',true),null);
+          const J={source:'nar',info:{r_venue:'船橋',r_rno:race,r_surface:'ダート',r_dist:m.dist,r_post_time:m.post,r_title_raw:verified.title},odds:od.odds,pops:od.pops,frames:od.frames};
+          const rid=day+venue+'0000'+race;
+          J.ticketOdds=await app.collectTicketOdds(J,rid,verified,single);
+          let count=0,found=0;
+          for(const f of app.forms(J.pops,J.frames,rid,J.info.r_title_raw).filter(f=>f.T.length)){
+            count+=f.T.length;
+            for(const t of f.T)if(J.ticketOdds[f.code]?.map?.[app.ticketKey(f.code,t)])found++;
+          }
+          assert(count>0&&found===count,'selected ticket coverage '+found+'/'+count);
+          const rendered=app.raceHtml(J,rid);assert(rendered.includes('個別オッズ')&&rendered.includes('ticket-quote-value'));
+          console.log('SELECTED_TICKETS_PASS',found,count);
+          console.log('ALL_NINE_TYPES_PASS');
+          let published=false;
+          for(let i=0;i<12;i++){const r=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=28&verify='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(18000)});const t=await r.text();if(r.ok&&t.includes('VERSION 28')&&t.includes('BEGIN TICKET_ODDS_V28')){published=true;break;}await new Promise(r=>setTimeout(r,3000));}
+          assert(published);console.log('PUBLISHED_V28_PASS');
+          NODE
