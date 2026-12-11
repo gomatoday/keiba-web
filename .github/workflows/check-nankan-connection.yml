@@ -30,11 +30,13 @@ jobs:
             }catch(e){console.log(name,'ERROR',e.name,e.message);return false;}
           };
           const calendar=(r,b)=>/\/program\/\d{8}(?:18|19|20|21)\d{4}\.do/.test(new TextDecoder('shift_jis').decode(b));
+          const nar='https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode=19&k_raceDate=2026%2F12%2F11';
           const checks=await Promise.all([
+            check('NAR_ALTERNATIVE',nar,(r,b)=>new TextDecoder().decode(b).includes('船橋')),
             check('DIRECT','https://www.nankankeiba.com'+path,calendar),
             check('HEALTH',base+'/health',(r,b)=>JSON.parse(new TextDecoder().decode(b)).ok===true),
             check('RELAY',base+'/page?path='+encodeURIComponent(path),(r,b)=>r.headers.get('x-nankan-path')===path&&r.headers.get('access-control-allow-origin')===origin&&calendar(r,b)),
             check('PAGES',origin+'/keiba-web/v50_market_form_direct.html?v=22',(r,b)=>new TextDecoder().decode(b).includes('VERSION 22'))
           ]);
-          if(!checks[2]||!checks[3])process.exitCode=1;
+          if(!checks[3]||!checks[4])process.exitCode=1;
           NODE
