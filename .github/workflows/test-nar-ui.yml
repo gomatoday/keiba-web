@@ -29,6 +29,9 @@ jobs:
           for(const script of scripts)new Function(script);
           const main=scripts.find(s=>s.includes('BEGIN NAR_SOURCE_V1'));
           const doc=new DOMParser().parseFromString(html,'text/html');
+          // Linkedom does not implement the browser's HTMLInputElement.checked IDL property.
+          const inputProto=Object.getPrototypeOf(doc.querySelector('input[type=checkbox]'));
+          if(!('checked' in inputProto))Object.defineProperty(inputProto,'checked',{configurable:true,get(){return this.hasAttribute('checked');},set(v){this.toggleAttribute('checked',!!v);}});
           const storage=new Map();
           const localStorage={getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k),get length(){return storage.size;},key:i=>[...storage.keys()][i]};
           const timers=[];
@@ -208,6 +211,7 @@ jobs:
           const restored=[...reloaded.querySelectorAll('#out input[data-buy]')].find(c=>c.dataset.buy===f.kind);
           assert(restored&&restored.checked);
           assert.deepEqual(reapp.purchaseLock(rid,f.code).T,f.T);
+          assert(!Object.hasOwn(reapp.RES[0][1].ticketOdds||{},f.code),'locked kind not refreshed');
           assert(reloaded.getElementById('out').textContent.includes('12:34 現在'));
           restored.checked=false;restored.onchange();assert.equal(reapp.purchaseLock(rid,f.code),null);
           assert(![...reloaded.querySelectorAll('#out input[data-buy]')].find(c=>c.dataset.buy===f.kind).checked);
