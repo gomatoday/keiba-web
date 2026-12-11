@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>競艇フォーメーション表 Version 3.2</title>
+<title>競艇フォーメーション表 Version 3.3</title>
 <style>
 *{box-sizing:border-box}body{font:15px system-ui;color:#222;max-width:1000px;margin:16px auto;padding:0 16px;min-width:0}h2{font-size:1.4rem}button,select,input{font:inherit}button{cursor:pointer;color:#222;background:#fff;border:1px solid #aaa;border-radius:5px;padding:8px 14px}button[aria-pressed=true]{background:#2456c9;border-color:#2456c9;color:white;font-weight:bold}button:disabled{opacity:.5}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:12px 0}td,th{border:1px solid #ccc;padding:7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eee}small,.sub{color:#555}details{margin:12px 0}summary{cursor:pointer;font-weight:600}a{color:#2456c9}.gradeA{font-weight:bold;color:#166534}.gradeB{font-weight:bold;color:#595959}.hit{background:#ffe2e2}.formation-grid{display:inline-grid;column-gap:.3em;align-items:start;max-width:100%;vertical-align:top}.formation-arrow{color:#888;text-align:center;white-space:nowrap}.formation-numbers{min-width:0;overflow-wrap:anywhere}.buttons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.buttons button{min-width:4.8em;margin:0}.grade-filter{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0}.grade-filter label{display:inline-flex;align-items:center;gap:5px}.grade-filter input{width:17px;height:17px;accent-color:#2456c9}.bet-table th:nth-child(1){width:4.4em}.bet-table th:nth-child(2){width:3.3em;text-align:center}.bet-table td:nth-child(2){text-align:center}.bet-table th:nth-child(4),.bet-table td:nth-child(4){width:4em;text-align:center}.stats-table{font-variant-numeric:tabular-nums}.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{width:4.6em;text-align:left}.matrix button{font:inherit;border:0;background:none;padding:0;min-width:0;text-decoration:underline;color:inherit}.matrix .active{background:#e0e8f1}.notice{border-left:3px solid #aaa;padding:4px 9px;margin:10px 0;color:#555;font-size:.9em}#status{white-space:pre-wrap;color:#555}#race button{min-width:44px;padding:8px 10px}#date{padding:5px}input[type=file]{max-width:100%}.empty{color:#666}.bar{margin:6px 0}#overview{font-size:.9em;color:#555}#raceInfo{margin:8px 0}#stats th:first-child{width:4.3em}
 @media(max-width:600px){body{margin:8px auto;padding:0 8px;font-size:14px}h2{font-size:1.15rem}#meet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#meet button{min-width:0;width:100%;padding:9px 3px}#race{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#race button{min-width:0;width:100%;padding:8px 2px}table{font-size:12px;margin:8px 0}td,th{padding:5px 3px}.bet-table th:nth-child(1){width:3.6em}.bet-table th:nth-child(2){width:2.6em}.bet-table th:nth-child(4),.bet-table td:nth-child(4){width:3.2em}.formation-grid{display:grid;width:100%;column-gap:2px}.matrix{font-size:11px}.matrix th:first-child,.matrix td:first-child{width:3.6em}.matrix td,.matrix th{padding:4px 1px}.stats-table{font-size:11px}.stats-table td,.stats-table th{padding:4px 2px}#stats th:first-child{width:3.4em}}
 #oddsInputs label{display:flex;flex-direction:column;gap:4px;min-width:0}#oddsInputs input{width:4.5em;padding:6px}#raceStatus{margin:8px 0}.ticket{display:inline-block;white-space:nowrap;margin:1px 7px 1px 0;font-variant-numeric:tabular-nums}.bar a{margin-right:8px}#mappingControls[hidden],details[hidden]{display:none}#date{max-width:100%}#raceLinks{font-size:.9em}@media(max-width:600px){#oddsInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#oddsInputs input{width:100%}#raceLinks a{display:inline-block;margin-bottom:5px}}
 .bet-table tr.hit td,.payout-table tr.hit td{background:#ffe2e2}.finish-table th:nth-child(1),.finish-table th:nth-child(2),.finish-table th:nth-child(4){width:4.4em}.payout-table th:first-child{width:5em}.payout-table th:last-child{width:7em;text-align:right}.payout-table td:last-child{text-align:right;font-variant-numeric:tabular-nums}.hitmark{color:#9a2424;font-weight:bold;font-size:.85em;margin-left:.35em}@media(max-width:600px){.finish-table th:nth-child(1),.finish-table th:nth-child(2),.finish-table th:nth-child(4){width:3.2em}.payout-table th:first-child{width:4.3em}.payout-table th:last-child{width:6em}}.method-label{display:block;font-size:.78em;line-height:1.3;color:#555;margin-top:3px}#raceStatus{white-space:pre-line}.over-note{display:block;font-size:.82em;color:#8a4d0b;margin-top:4px;line-height:1.35}.formation-grid{grid-auto-flow:column;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums}.formation-numbers{overflow-wrap:normal;word-break:normal}.formation-arrow{font-weight:400}
-/* Version 3.2 – Midnight Navy / Sidebar layout. Existing data and analysis logic preserved. */
+/* Version 3.3 – Midnight Navy / Sidebar layout. Existing data and analysis logic preserved. */
 :root{color-scheme:dark;--bg:#0b1424;--panel:#142237;--panel2:#1b2c44;--fg:#edf5ff;--muted:#a4b7ce;--line:#2a3d57;--accent:#54d5fa;--selected:#244c74;--green:#65e1b1;--hit:#4b2e40}
 html{background:var(--bg)}
 body{font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--fg);max-width:1440px;margin:0 auto;padding:24px 28px 18px}
@@ -35,8 +35,20 @@ table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;fo
 .phase-label[data-phase="before"] .phase-value{font-size:clamp(36px,4.5vw,56px);letter-spacing:-1.2px;line-height:1.08;color:var(--accent)}
 .phase-time{font-size:13px;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums}
 @media(max-width:480px){.phase-label{min-width:105px;padding:7px 9px}.phase-label[data-phase="before"]{min-width:120px;padding:8px 10px}.phase-label[data-phase="before"] .phase-value{font-size:32px;letter-spacing:-.6px}.phase-caption{font-size:10px}.phase-time{font-size:11px}.phase-value{font-size:13px}}
+
+/* Check marks are deliberately distinct from result-hit shading. */
+.bet-table th:nth-child(5),.bet-table td:nth-child(5){width:3.5em;text-align:center;padding:6px 4px}
+.bet-table td:nth-child(4){font-size:15px;font-weight:750}
+.bet-table td:nth-child(5){font-size:inherit;font-weight:normal}
+.bet-check{width:21px;height:21px;margin:0;vertical-align:middle;accent-color:#54d5fa;cursor:pointer}
+.bet-table tr.checked-bet:not(.hit) td{background:#214d56}
+.bet-table tr.checked-bet td:first-child{box-shadow:inset 4px 0 #54d5fa}
+.bet-table tr.checked-bet.hit td:last-child{background:#214d56}
+.check-note{font-size:11px;color:var(--muted)}
+#checkStorageStatus:not(:empty){margin-top:7px;color:#f5c77b}
+@media(max-width:480px){.bet-table th:nth-child(5),.bet-table td:nth-child(5){width:2.8em;padding:4px 2px}.bet-table th:first-child{width:4.1em}.bet-table td:nth-child(4){font-size:12px}.bet-check{width:19px;height:19px}.bet-table th:nth-child(4),.bet-table td:nth-child(4){width:2.5em}}
 </style></head><body>
-<header class="site-header"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 14h18l-4 5H7L3 14Z M8 14l4-8h4l2 8M2 22h20"/></svg></div><div><h1>BOAT RACE <span>LAB</span></h1><div class="brand-sub">RACE ANALYTICS / 競艇フォーメーション表</div></div></div><div class="release"><span>VERSION 3.2</span><small>2026 RESEARCH</small></div></header>
+<header class="site-header"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 14h18l-4 5H7L3 14Z M8 14l4-8h4l2 8M2 22h20"/></svg></div><div><h1>BOAT RACE <span>LAB</span></h1><div class="brand-sub">RACE ANALYTICS / 競艇フォーメーション表</div></div></div><div class="release"><span>VERSION 3.3</span><small>2026 RESEARCH</small></div></header>
 <div id="overview">2026年研究｜2026/01/01～12/07（12/01欠損）｜全国24場・7券種｜52,992レース</div>
 <div class="notice">過去データの研究結果を艇番へ換算する参考表示です。公式締切時オッズと正常確定結果はこのブラウザに24時間保存し、再選択時に再利用します。締切前オッズ・展示進入は確定値ではなく、研究成績の再現を保証しません。データ未取得・欠損では買い目を表示しません。点数上限超過時はフォーメーションを参考表示し、研究評価の対象外とします。</div>
 <div class="workspace"><aside class="sidebar" aria-label="レース選択"><div class="eyebrow">SESSION <span>開催情報</span></div><div class="bar date-controls"><label>開催日 <input type="date" id="date"></label> <button id="reload">開催情報を更新</button> <a id="officialDay" target="_blank" rel="noopener">公式開催一覧</a></div>
@@ -56,7 +68,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;fo
 </details>
 <details id="manualCourse"><summary>スタート展示の艇番順を手動入力</summary><p><small>1～6コースの順で艇番を6個入力。展示進入は本番と異なる場合があります。</small></p><label>艇番順 <input id="courseInput" placeholder="例：1,3,2,4,5,6"></label> <button id="applyCourse">艇番換算</button></details>
 </div>
-</section><section class="panel formation-panel" aria-label="艇番フォーメーション"><div class="panel-title"><h3>FORMATION</h3><span>艇番フォーメーション</span></div><div id="out"></div></section><section class="panel" aria-label="研究成績概要"><div class="panel-title"><h3>PERFORMANCE</h3><span>過去の研究成績</span></div><div id="metricCards"></div></section><section id="resultSection" class="panel" aria-label="レース結果"><div class="panel-title"><h3>RESULT</h3><span>レース結果・払戻金</span></div><div id="resultStatus" role="status" class="sub"></div><div id="finishResults"></div><div id="payoutResults"></div></section><section class="panel" aria-label="単勝オッズ"><div class="panel-title"><h3>WIN ODDS</h3><span>単勝オッズ・人気</span></div><div id="oddsPanel"></div></section><section class="details-panel" aria-label="詳細研究情報">
+</section><section class="panel formation-panel" aria-label="艇番フォーメーション"><div class="panel-title"><h3>FORMATION</h3><span>艇番フォーメーション</span></div><div id="out"></div><p class="check-note"><small>チェック済みの買い目は青緑色、的中は赤系の網掛け。チェックはこのブラウザに保存されます。オッズ等で組番が変わった場合は別の買い目として扱います。</small></p><div id="checkStorageStatus" role="status" class="sub"></div></section><section class="panel" aria-label="研究成績概要"><div class="panel-title"><h3>PERFORMANCE</h3><span>過去の研究成績</span></div><div id="metricCards"></div></section><section id="resultSection" class="panel" aria-label="レース結果"><div class="panel-title"><h3>RESULT</h3><span>レース結果・払戻金</span></div><div id="resultStatus" role="status" class="sub"></div><div id="finishResults"></div><div id="payoutResults"></div></section><section class="panel" aria-label="単勝オッズ"><div class="panel-title"><h3>WIN ODDS</h3><span>単勝オッズ・人気</span></div><div id="oddsPanel"></div></section><section class="details-panel" aria-label="詳細研究情報">
 <details><summary>競艇場 × 券種 評価一覧（全24場の研究結果）</summary><p><small>開催場・評価フィルターとは別の研究全体表。開催中の会場はボタンから選択できます。</small></p><div id="matrix"></div></details>
 <details><summary>2026年研究成績</summary><div id="stats"></div></details>
 <details><summary>研究仕様・制約</summary><p>単勝・複勝1点、2連単・2連複・拡連複5点以内、3連単・3連複10点以内。1点100円。的中率10%以上、最大払戻の的中1件を0円として修正回収率100%以上。95%下限100%以上をA、75%以上100%未満をB、それ以外は該当なし。</p><p>開催日単位ブートストラップ10,000回。全期間の探索内成績、未知期間なし、多重比較補正なし。欠損・返還等を含む一部レースを除外。単一フォーメーションの探索。研究成績は将来の収益を保証しません。</p></details>
@@ -259,6 +271,27 @@ function renderPresentation(rr){
  const source=useFinal?'Turnmark 確定単勝オッズ（事後）':officialOdds?(officialOdds.fixed?'BOAT RACE公式・締切時オッズ':'BOAT RACE公式・取得時点オッズ（暫定）')+(officialOdds.cached?'｜保存済み':'')+(officialOdds.fetchedAt?'｜取得 '+new Date(officialOdds.fetchedAt).toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'}):'')+(oddsPending?'｜更新中（前回取得値）':''):'手入力オッズ（確定未確認）';
  $('oddsPanel').innerHTML='<div class="odds-grid">'+six.map((b,i)=>'<div class="odd">'+boatChip(b)+'<strong>'+E(odds[i].toFixed(1))+'</strong><small>'+E(ranks[i])+'人気</small></div>').join('')+'</div><div class="odds-source">'+E(source)+'</div>';
 }
+// Personal check marks are separate from research results and do not represent a purchase.
+const betCheckMemory=new Map();
+const CHECK_PREFIX='boatrace-checked-v1:';
+function betCheckKey(r,x){
+ if(!day||!venue||!race||!x.tickets.length)return '';
+ return CHECK_PREFIX+JSON.stringify([day,venue,race,r.method,r.bet,[...new Set(x.tickets)].sort()]);
+}
+function isBetChecked(key){
+ if(!key)return false;
+ if(betCheckMemory.has(key))return betCheckMemory.get(key);
+ try{return localStorage.getItem(key)==='1'}catch{return false}
+}
+function saveBetCheck(key,checked){
+ if(!key||!key.startsWith(CHECK_PREFIX))return false;
+ betCheckMemory.set(key,!!checked);
+ try{if(checked)localStorage.setItem(key,'1');else localStorage.removeItem(key);$('checkStorageStatus').textContent='';return true}
+ catch{$('checkStorageStatus').textContent='端末に保存できません。現在のページ内のみチェックを保持します。';return false}
+}
+function betCheckCell(r,x,key){
+ return key?'<input type="checkbox" class="bet-check" data-check-key="'+E(key)+'" aria-label="'+E(r.bet_label+' '+methodLabel(r.method)+' '+x.groups.map(g=>g.join(',')).join(' / ')+' をチェック')+'"'+(isBetChecked(key)?' checked':'')+'>':'—';
+}
 function render(){
  buttons();readConfirmed();
  $('venueTitle').textContent=venue?day+'｜'+venues[venue-1]+' '+(race?race+'R':'')+'｜'+modes.find(m=>m[0]===mode)[1]:'該当開催場なし／開催情報未取得';
@@ -273,7 +306,7 @@ function render(){
  const selected=resultForSelection();const union=new Map();for(const {r,x} of expanded){if(x.over)continue;if(!union.has(r.bet))union.set(r.bet,new Set());for(const t of x.tickets)union.get(r.bet).add(t)}
  renderResult(selected,union);
  function rowHit(r,x){if(x.over)return false;const b=bets.find(b=>b[0]===r.bet);const ps=selected?.result?.payouts?.[r.bet];return Array.isArray(ps)&&ps.some(p=>matchingPayout(p,b,new Set(x.tickets)))}
- $('out').innerHTML=rr.length?tab(['券種','評価','フォーメーション（艇番）','点数'],expanded.map(({r,m,x})=>{const hit=rowHit(r,x);return tr([E(r.bet_label)+(combinedMode()?'<small class="method-label">'+E(methodLabel(r.method))+'</small>':'')+(hit?'<span class="hitmark">的中</span>':''),(x.over?'<small class="over-note">参考・評価対象外</small>':grade(r.grade)),x.tickets.length?formationHtml(x,bets.find(b=>b[0]===r.bet))+(x.over?'<div class="over-note">'+E(x.reason)+'。同率人気等により組番が増加。</div>':''):E(m.map?x.reason:m.source),x.tickets.length?E(x.tickets.length):'—'],hit?'hit':'')}),'bet-table'):'<p class="empty">選択条件に該当するフォーメーションはありません。</p>';
+ $('out').innerHTML=rr.length?tab(['券種','評価','フォーメーション（艇番）','点数','確認'],expanded.map(({r,m,x})=>{const hit=rowHit(r,x),key=betCheckKey(r,x);return tr([E(r.bet_label)+(combinedMode()?'<small class="method-label">'+E(methodLabel(r.method))+'</small>':'')+(hit?'<span class="hitmark">的中</span>':''),(x.over?'<small class="over-note">参考・評価対象外</small>':grade(r.grade)),x.tickets.length?formationHtml(x,bets.find(b=>b[0]===r.bet))+(x.over?'<div class="over-note">'+E(x.reason)+'。同率人気等により組番が増加。</div>':''):E(m.map?x.reason:m.source),x.tickets.length?E(x.tickets.length):'—',betCheckCell(r,x,key)],[hit?'hit':'',isBetChecked(key)?'checked-bet':''].filter(Boolean).join(' '))}),'bet-table'):'<p class="empty">選択条件に該当するフォーメーションはありません。</p>';
  if(rr.some(r=>bets.find(b=>b[0]===r.bet)[2]>1))$('out').innerHTML+='<p><small>→ は着順指定、＝ は着順不問。同じ艇を複数の着順に入れる組番は除外し、重複組番は1点として集計。</small></p>';
  if(combinedMode()&&rr.length)$('out').innerHTML+='<p><small>各方式を独立表示。同じ組番が重複することがあります。点数上限・研究成績は各方式単位で、合算成績ではありません。上限超過の参考組番は的中網掛け・研究評価の対象外です。</small></p>';
  $('matrix').innerHTML=tab(['競艇場',...bets.map(b=>b[1])],venues.map((v,i)=>'<tr class="'+(venue===i+1?'active':'')+'"><td>'+E(v)+'</td>'+bets.map(b=>{const rs=researchRows(i+1).filter(x=>x.bet===b[0]);const best=rs.some(x=>x.grade==='A')?'A':rs.some(x=>x.grade==='B')?'B':null;return '<td>'+(best?grade(best):'—')+'</td>'}).join('')+'</tr>'),'matrix');
@@ -417,6 +450,13 @@ async function tryOfficialOdds(periodic=false){
  if(oddsError)officialOdds=null;
  render();
 }
+$('out').addEventListener('change',event=>{
+ const input=event.target;
+ if(!input?.classList?.contains('bet-check'))return;
+ const key=input.dataset.checkKey;if(!key?.startsWith(CHECK_PREFIX))return;
+ saveBetCheck(key,input.checked);
+ input.closest('tr')?.classList.toggle('checked-bet',input.checked);
+});
 $('oddsInputs').innerHTML=six.map(b=>'<label>'+b+'号艇<input type="number" min="1" step="0.1" id="odds'+b+'" inputmode="decimal"></label>').join('');
 $('fillOdds').onclick=()=>{const values=$('oddsBulk').value.trim().split(/[\s,、]+/).map(Number);if(!positiveOdds(values)){$('raceStatus').textContent='単勝オッズ6個を入力してください';return}for(const b of six)$('odds'+b).value=String(values[b-1]);$('applyOdds').onclick()};
 $('applyOdds').onclick=()=>{if(!venue||!race)return;const a=six.map(b=>Number($('odds'+b).value));if(!positiveOdds(a)){$('raceStatus').textContent='1.0以上の単勝オッズを6艇分入力してください';return}manualOdds=a;officialOdds=null;oddsError='';oddsPending=false;raceGeneration++;$('manual').open=false;render()};
