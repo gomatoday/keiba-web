@@ -1,0 +1,79 @@
+name: Verify NAR Race Lab restoration
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-nar-ui.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser DOM test dependency
+        run: npm install --no-save --prefix /tmp/nar-test linkedom
+      - name: Verify live official source parser and application
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          const {DOMParser}=createRequire('/tmp/nar-test/package.json')('linkedom');
+          const html=fs.readFileSync('v50_market_form_direct.html','utf8');
+          const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+          for(const script of scripts)new Function(script);
+          const main=scripts.find(s=>s.includes('BEGIN NAR_SOURCE_V1'));
+          const doc=new DOMParser().parseFromString(html,'text/html');
+          const storage=new Map();
+          const localStorage={getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v),get length(){return storage.size;},key:i=>[...storage.keys()][i]};
+          const timers=[];
+          // Use the real application code with startup and timer disabled; live fetches go through deployed worker.
+          const safe=main.replace('bindLabSidebar();setInterval(updateLabClock,1000);chooseSource(true);','bindLabSidebar();');
+          const wrapFetch=(url,opts={})=>fetch(url,{...opts,headers:{...opts.headers,Origin:'https://gomatoday.github.io'}});
+          const app=new Function('document','DOMParser','localStorage','fetch','window','setInterval',safe+'\nreturn {narDoc,narMonth,narList,narOdds,narResult,searchNarMeetings,loadNarRace,loadNarMeeting,forms,raceHtml,boughtKey,gradeFilter,RES,LEDGER,DEBUT_LEDGER};')(doc,DOMParser,localStorage,wrapFetch,{},()=>0);
+          assert.equal(Object.keys(app.LEDGER).length,166);assert.equal(Object.keys(app.DEBUT_LEDGER).length,12);
+          const day='20251211',venue='19';
+          const month=app.narMonth(await app.narDoc('month',day),day);assert(month.some(m=>m.day===day&&m.venue===venue));
+          const races=app.narList(await app.narDoc('list',day,venue),{day,venue});assert.equal(races.length,12);
+          const m=races.find(r=>r.race===1);
+          const result=app.narResult(await app.narDoc('result',day,venue,1),m);
+          assert(result);assert.equal(result.order[0].num,'11');assert.equal(result.pays.find(p=>p.kind==='sanrentan').pay,14330);
+          assert.equal(result.pays.length,13);assert.equal(Object.keys(result.pops).length,11);
+          console.log('NAR_2025_FIXTURE_PASS',races.length,result.pays.length,Object.keys(result.pops).length);
+          const liveDay='20261211',liveRaces=app.narList(await app.narDoc('list',liveDay,venue),{day:liveDay,venue});
+          assert(liveRaces.length>0);
+          const live=liveRaces.find(r=>r.race===12);
+          const odds=app.narOdds(await app.narDoc('odds',liveDay,venue,12),live);
+          assert(odds&&Object.keys(odds.pops).length===14);assert.equal(Object.keys(odds.frames).length,14);
+          console.log('NAR_LIVE_ODDS_PASS',Object.keys(odds.pops).length,odds.odds.update);
+          const testJ={source:'nar',info:{r_venue:'船橋',r_rno:12,r_surface:'ダート',r_dist:live.dist,r_post_time:live.post,r_title_raw:live.title},odds:odds.odds,pops:odds.pops,frames:odds.frames,cutoff:''};
+          const rendered=app.raceHtml(testJ,'2026121119000012');
+          assert(rendered.includes('FORMATION')&&rendered.includes('NAR公式')&&rendered.includes('通常設定'));
+          assert(rendered.includes('data-cutoff='));
+          const debut=app.forms(Object.fromEntries(Array.from({length:7},(_,i)=>[i+1,i+1])),Object.fromEntries(Array.from({length:7},(_,i)=>[i+1,i+1])),'2025121119000002','新馬');
+          assert.equal(debut.filter(f=>f.T.length).length,5);
+          assert.equal(app.gradeFilter.A,true);assert.equal(app.gradeFilter.B,false);
+          storage.set('market_bought_v31:2025121119050101:馬単','1');
+          assert.equal(app.boughtKey('2025121119000001','馬単','regular'),'market_bought_v31:2025121119050101:馬単');
+          assert.notEqual(app.boughtKey('2025121119000001','馬単','debut'),'market_bought_v31:2025121119050101:馬単');
+          console.log('NAR_RENDER_AND_LEDGER_PASS');
+          // Drive the real source selection functions for a 2025 archived race. No research holdout is used.
+          doc.getElementById('meetDate').value='2025-12-11';
+          await app.searchNarMeetings(false);
+          assert(doc.getElementById('meetList').textContent.includes('船橋'));
+          await app.loadNarMeeting({day,venue});
+          assert(doc.getElementById('raceList').textContent.includes('12R'));
+          await app.loadNarRace(m);
+          assert.equal(app.RES.length,1,doc.getElementById('directStatus').textContent);
+          assert(doc.getElementById('out').textContent.includes('結果'));
+          assert(doc.getElementById('out').textContent.includes('14,330'));
+          console.log('NAR_APP_NAVIGATION_PASS',doc.getElementById('verifyStatus').textContent);
+          const response=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=23',{signal:AbortSignal.timeout(18000)});
+          const pub=await response.text();assert(response.ok&&pub.includes('VERSION 23')&&pub.includes('BEGIN NAR_SOURCE_V1'));
+          console.log('PUBLISHED_V23_PASS');
+          NODE
