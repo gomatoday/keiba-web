@@ -1,4 +1,4 @@
-name: Verify NAR formation and odds display order
+name: Verify NAR exact purchase lock and reload
 on:
   push:
     branches: [main]
@@ -30,17 +30,17 @@ jobs:
           const main=scripts.find(s=>s.includes('BEGIN NAR_SOURCE_V1'));
           const doc=new DOMParser().parseFromString(html,'text/html');
           const storage=new Map();
-          const localStorage={getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v),get length(){return storage.size;},key:i=>[...storage.keys()][i]};
+          const localStorage={getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k),get length(){return storage.size;},key:i=>[...storage.keys()][i]};
           const timers=[];
           // Use the real application code with startup and timer disabled; live fetches go through deployed worker.
-          const safe=main.replace('bindLabSidebar();bindMobileNav();setInterval(updateLabClock,1000);chooseSource(true);','bindLabSidebar();bindMobileNav();');
+          const safe=main.replace('bindLabSidebar();bindMobileNav();setInterval(updateLabClock,1000);restoreLastRace();','bindLabSidebar();bindMobileNav();');
           let failList=false,listCalls=0;
           const wrapFetch=(url,opts={})=>{
             if(new URL(url).searchParams.get('type')==='list')listCalls++;
             if(failList&&new URL(url).searchParams.get('type')==='list')return Promise.resolve(new Response('{"error":"test_network_failure"}',{status:503,headers:{'Content-Type':'application/json'}}));
             return fetch(url,{...opts,headers:{...opts.headers,Origin:'https://gomatoday.github.io'}});
           };
-          const app=new Function('document','DOMParser','localStorage','fetch','window','setInterval',safe+'\nreturn {narDoc,narMonth,narList,narOfficialHeader,narRaceHeader,narResolveTitle,narOdds,narResult,searchNarMeetings,loadNarRace,loadNarMeeting,forms,raceHtml,formationHtml,ticketOddsHtml,formationTicketOrder,boughtKey,gradeFilter,RES,LEDGER,DEBUT_LEDGER,mobileSetOpen,mobileSync,mobileTargets,mobileNavigate,setBusy,getBusy:()=>busy};')(doc,DOMParser,localStorage,wrapFetch,{},()=>0);
+          const app=new Function('document','DOMParser','localStorage','fetch','window','setInterval',safe+'\nreturn {narDoc,narMonth,narList,narOfficialHeader,narRaceHeader,narResolveTitle,narOdds,narResult,searchNarMeetings,loadNarRace,loadNarMeeting,forms,raceHtml,formationHtml,ticketOddsHtml,formationTicketOrder,boughtKey,purchaseLock,purchaseLockKey,savePurchaseLock,forgetPurchaseLock,effectiveForms,collectTicketOdds,restoreLastRace,resultHtml,bindBought,gradeFilter,RES,LEDGER,DEBUT_LEDGER,mobileSetOpen,mobileSync,mobileTargets,mobileNavigate,setBusy,getBusy:()=>busy};')(doc,DOMParser,localStorage,wrapFetch,{},()=>0);
           assert.equal(Object.keys(app.LEDGER).length,166);assert.equal(Object.keys(app.DEBUT_LEDGER).length,12);
           const day='20251211',venue='19';
           const month=app.narMonth(await app.narDoc('month',day),day);assert(month.some(m=>m.day===day&&m.venue===venue));
@@ -164,8 +164,56 @@ jobs:
           }
           assert.equal(patterns,178);
           console.log('FORMATION_ODDS_ORDER_PASS',patterns,tickets);
+          // Simulate a purchase on an archived fixture; no held-out outcomes are used.
+          const [rid,J]=app.RES[0];
+          const F=app.forms(J.pops,J.frames,rid,J.info.r_title_raw).filter(f=>f.T.length);
+          assert(F.length>=1);
+          const f=F.find(f=>f.d.tier==='A')||F[0];
+          app.gradeFilter[f.d.tier]=true;
+          J.ticketOdds={...J.ticketOdds,[f.code]:{map:Object.fromEntries(f.T.map((t,i)=>[t,{low:10+i,high:10+i+(f.code==='wide'||f.code==='fuku'?1:0)}])),stamp:'12:34 現在',source:'テスト'}};
+          const sec=el('out').querySelector('section');sec.innerHTML=app.raceHtml(J,rid);app.bindBought(sec,rid);
+          const checkbox=()=>[...el('out').querySelectorAll('input[data-buy]')].find(c=>c.dataset.buy===f.kind);
+          assert(!checkbox().disabled);
+          // An old flag is not silently represented as an exact historical snapshot.
+          storage.set(app.boughtKey(rid,f.kind,f.scope),'1');sec.innerHTML=app.raceHtml(J,rid);app.bindBought(sec,rid);
+          assert(checkbox().checked&&!app.purchaseLock(rid,f.code));
+          assert(sec.textContent.includes('旧チェック'));
+          checkbox().checked=false;checkbox().onchange();
+          checkbox().checked=true;checkbox().onchange();
+          const saved=app.purchaseLock(rid,f.code);
+          assert(saved&&checkbox().checked);
+          assert.deepEqual(saved.T,f.T);
+          assert.equal(saved.quote.stamp,'12:34 現在');
+          assert.equal(saved.quote.map[f.T[0]].low,10);
+          const sameRace=rid.slice(0,10)+'9999'+rid.slice(-2);
+          assert.deepEqual(app.purchaseLock(sameRace,f.code).T,f.T);
+          assert.equal(app.purchaseLock(rid.slice(0,-2)+'02',f.code),null);
+          const changed={...J,pops:Object.fromEntries(Object.entries(J.pops).map(([no,p])=>[no,Object.keys(J.pops).length+1-p])),ticketOdds:{[f.code]:{map:{},stamp:'変更後'}}};
+          const fixed=app.effectiveForms(changed.pops,changed.frames,rid,changed.info.r_title_raw).find(g=>g.code===f.code);
+          assert.deepEqual(fixed.T,f.T);assert.equal(fixed.locked.quote.map[f.T[0]].low,10);
+          const other=app.effectiveForms(changed.pops,changed.frames,rid,changed.info.r_title_raw).filter(g=>g.code!==f.code);
+          assert.deepEqual(other,app.forms(changed.pops,changed.frames,rid,changed.info.r_title_raw).filter(g=>g.code!==f.code));
+          const changedHtml=app.raceHtml(changed,rid);
+          assert(changedHtml.includes('購入固定')&&changedHtml.includes('12:34 現在')&&changedHtml.includes('10.0倍'));
+          const expectedResult=app.resultHtml(J,rid);
+          // Result is assessed against the recorded purchase, not changed market ranks.
+          const rowOf=h=>[...new DOMParser().parseFromString('<html><body>'+h+'</body></html>','text/html').querySelectorAll('tr[data-kind]')].filter(r=>r.dataset.kind===f.kind).map(r=>[r.dataset.resultHit,r.textContent]);
+          assert.deepEqual(rowOf(app.resultHtml(changed,rid)),rowOf(expectedResult));
+          console.log('PURCHASE_LOCK_RANK_AND_QUOTE_PASS',f.kind,f.T.length);
+          // Reload using new DOM and application state, while keeping only browser storage.
+          const reloaded=new DOMParser().parseFromString(html,'text/html');
+          const reapp=new Function('document','DOMParser','localStorage','fetch','window','setInterval',safe+'\nreturn {restoreLastRace,RES,purchaseLock,effectiveForms,gradeFilter};')(reloaded,DOMParser,localStorage,wrapFetch,{},()=>0);
+          await reapp.restoreLastRace();
+          assert.equal(reapp.RES[0][0],rid);
+          const restored=[...reloaded.querySelectorAll('#out input[data-buy]')].find(c=>c.dataset.buy===f.kind);
+          assert(restored&&restored.checked);
+          assert.deepEqual(reapp.purchaseLock(rid,f.code).T,f.T);
+          assert(reloaded.getElementById('out').textContent.includes('12:34 現在'));
+          restored.checked=false;restored.onchange();assert.equal(reapp.purchaseLock(rid,f.code),null);
+          assert(![...reloaded.querySelectorAll('#out input[data-buy]')].find(c=>c.dataset.buy===f.kind).checked);
+          console.log('PURCHASE_LOCK_RELOAD_UNLOCK_PASS');
           let published=false;
-          for(let i=0;i<12;i++){const response=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=29&verify='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(18000)});const pub=await response.text();if(response.ok&&pub.includes('VERSION 29')&&pub.includes('id="mobileRefreshOdds"')&&pub.includes('function formationTicketOrder')){published=true;break;}await new Promise(r=>setTimeout(r,3000));}
-          assert(published,'Pages version 29 not available');
-          console.log('PUBLISHED_V29_PASS');
+          for(let i=0;i<12;i++){const response=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=30&verify='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(18000)});const pub=await response.text();if(response.ok&&pub.includes('VERSION 30')&&pub.includes('id="mobileRefreshOdds"')&&pub.includes('BEGIN PURCHASE_LOCK_V30')){published=true;break;}await new Promise(r=>setTimeout(r,3000));}
+          assert(published,'Pages version 30 not available');
+          console.log('PUBLISHED_V30_PASS');
           NODE
