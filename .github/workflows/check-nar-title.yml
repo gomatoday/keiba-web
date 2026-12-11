@@ -1,0 +1,49 @@
+name: Diagnose NAR race title mismatch
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-nar-title.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Compare official list and odds headings only
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.parse, re, unicodedata, concurrent.futures
+          from html.parser import HTMLParser
+          day='2026/12/11'
+          base='https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/'
+          def get(page,race=None):
+              q={'k_babaCode':'19','k_raceDate':day}
+              if race:q['k_raceNo']=race
+              with urllib.request.urlopen(base+page+'?'+urllib.parse.urlencode(q),timeout=12) as r:return r.read().decode('utf-8')
+          class P(HTMLParser):
+              def __init__(self):super().__init__();self.h=None;self.hs=[];self.cell=None;self.row=[];self.rows=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag in ['h3','h4']:self.h=[tag,dict(attrs),'']
+                  if tag=='tr':self.row=[]
+                  if tag=='td':self.cell=[dict(attrs),'',[]]
+                  if self.cell is not None and tag=='a':self.cell[2].append(dict(attrs))
+              def handle_endtag(self,tag):
+                  if self.h and tag==self.h[0]:self.hs.append(self.h);self.h=None
+                  if tag=='td' and self.cell is not None:self.row.append(self.cell);self.cell=None
+                  if tag=='tr' and self.row:self.rows.append(self.row);self.row=[]
+              def handle_data(self,x):
+                  if self.h:self.h[2]+=x
+                  if self.cell is not None:self.cell[1]+=x
+          p=P();p.feed(get('RaceList'))
+          for r in p.rows:
+              if len(r)>=9 and re.fullmatch(r'\s*\d+R\s*',r[0][1]):
+                  print('LIST',r[0][1].strip(),repr(r[4][1]),r[4][2])
+          def run(n):
+              try:
+                  h=get('OddsTanFuku',n);p=P();p.feed(h)
+                  print('ODDS',n,repr(p.hs[:8]))
+              except Exception as e:print('ERROR',n,str(e))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:list(ex.map(run,range(1,13)))
+          PY
