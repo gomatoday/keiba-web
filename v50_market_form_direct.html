@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NAR RACE LAB | Version 26</title>
+<title>NAR RACE LAB | Version 27</title>
 <style>
 :root{--fg:#1d2433;--sub:#5b6474;--line:#d9dee7;--bg:#f6f7f9;--card:#fff;--acc:#2456c9;--bad:#b3261e;--ok:#1d7a3a;--hi:#fff4d6}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--fg);background:var(--bg);font-size:15px;line-height:1.55}
@@ -109,7 +109,15 @@ table{max-width:100%;white-space:normal;table-layout:fixed}th{position:static}td
  .workspace.mobile-menu-closed>.sidebar{display:none}
 }
 
-</style></head><body class="nar-lab"><main><header class="site-header"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18M6 17v-6l4-3 1-5 3 3 4 3 2 5-4 1-3-3-3 2v3Z"/></svg></div><div><h1>NAR RACE <span>LAB</span></h1><div class="brand-sub">RACE ANALYTICS / 南関競馬フォーメーション表</div></div></div><div class="release">VERSION 26<small>2025 RESEARCH</small></div></header><div id="overview">2025年第一群｜南関4場・全9券種・既存166区分＋新馬戦専用12区分｜研究Ver.3.1</div><div class="notice">確定人気で事後最適化した参考表示。独立検証は未実施。締切前の人気は確定人気と異なる場合があります。結果はブラウザ内で取得・照合し、GitHubには保存しません。</div><div class="workspace"><div class="mobile-race-nav" aria-label="スマートフォン用レース操作"><div class="mobile-top"><div class="mobile-context"><span id="mobileMeetingLabel">開催日・競馬場</span><small id="mobileGradeLabel">評価A</small></div><button type="button" id="mobileToggle" aria-expanded="true" aria-controls="raceControls"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span id="mobileToggleLabel">設定を閉じる</span></button></div><div class="mobile-race-switch"><button type="button" id="mobilePrev" disabled>‹ 前R</button><strong id="mobileRaceNumber" aria-live="polite">— R</strong><button type="button" id="mobileNext" disabled>次R ›</button></div><p id="mobileIssue" role="status" hidden></p></div><aside class="sidebar" id="raceControls" aria-label="レース選択"><div class="eyebrow">SOURCE <span>公式データ取得元</span></div><select id="sourceMode" aria-label="公式データ取得元" style="width:100%"><option value="nar" selected>地方競馬情報サイト（復旧用）</option><option value="nankan">南関公式（従来）</option></select><p class="note">南関公式でアクセス拒否を確認したため、別の公式提供元を初期設定にしています。</p><div class="eyebrow">SESSION <span>開催情報</span></div><div class="row"><label for="meetDate">開催日</label><input id="meetDate" type="date"><button id="meetLoad">開催を検索</button></div><div class="eyebrow">VENUE <span>競馬場</span></div><div id="meetList"></div><div class="eyebrow">GRADE <span>評価フィルター</span></div><div id="labGrade" class="grade-filter" role="group" aria-label="評価で絞り込み"><label><input type="checkbox" data-grade-filter="A" checked>評価A</label><label><input type="checkbox" data-grade-filter="B">評価B</label></div><div class="eyebrow">RACE <span>レース選択</span></div><div id="raceList"></div><p id="meetStatus" role="status"></p><details><summary>URLで直接指定（予備）</summary><input id="directUrl" type="url" style="width:100%;font:inherit" placeholder="https://www.nankankeiba.com/uma_shosai/…"><button id="directRun">取得して表示</button></details><p id="selectedRace" class="note" aria-live="polite">レース未選択</p><div class="eyebrow">UPDATE <span>データ更新</span></div><div class="update-buttons"><button id="refreshOdds" disabled>オッズを再取得</button><button id="refreshResult" disabled>結果を再取得</button></div><p id="resultStatus" class="note" role="status"></p><details><summary>取得データの検証</summary><p id="verifyStatus" class="note">未取得</p><p class="note">同じ取得データを再解析し、人気順位・枠・全券種の組番を照合します。従来版との実機比較ではありません。</p></details><p id="directStatus" role="status">初期化待ち</p><p id="transportStatus" class="note" role="status">通信経路：未取得</p><p class="note">直接通信に失敗した場合は公式公開データ専用中継を使用します。取得失敗時は最新データを推測しません。</p></aside><div class="dashboard"><div id="out"></div><div class="details-panel"><details><summary>研究仕様・制約</summary><p class="note">最大払戻1レース分を0円にした成績で的中率10%以上・修正回収率100%以上。Aは95%下限100%以上、Bは券種別設定払戻率以上。単勝・複勝は頭数の20%以下（切り捨て）、馬連・馬単・ワイド・枠連・枠単10点以下、三連複・三連単20点以下。A優先、同ランク内は回収率最大。</p><p class="note">通常設定は6〜16頭。競走名に「新馬」を含むレースでは南関4場統合・頭数別の新馬戦専用設定のみを使用（5〜9頭で12区分、125レースから探索）。通常設定は新馬戦を除いて再学習したものではありません。単勝オッズ昇順（同値は馬番順）。枠人気は各枠の最上位人気馬で決定し、発売不可の組合せは除外。2025年探索成績であり将来の収益を保証しません。</p></details><details><summary>保存済みデータ</summary><p class="note">過去にGitHubへ保存したデータは従来版で閲覧できます。</p><a href="./v50_market_form.html">従来版を開く</a></details></div></div></div><footer class="site-footer"><a href="jra_market_form.html">中央競馬</a>　<a href="boatrace_market_form.html">競艇</a>　<a href="https://www.nankankeiba.com/">南関公式</a></footer></main><script>window.addEventListener("error",function(e){document.getElementById("directStatus").textContent="JavaScriptエラー: "+e.message;});window.addEventListener("unhandledrejection",function(e){document.getElementById("directStatus").textContent="処理エラー: "+String(e.reason);});</script><script>
+/* V27: keep the mobile odds refresh outside the collapsible settings. */
+.mobile-odds-toolbar{display:none}
+@media(max-width:850px){
+ .sidebar #refreshOdds{display:none}
+ .mobile-odds-toolbar{display:flex;justify-content:flex-end;gap:6px;margin:0 0 8px}
+ .mobile-odds-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;margin:0;padding:7px 12px;border:1px solid var(--accent);border-radius:7px;background:var(--selected);color:var(--accent);font-size:13px;font-weight:650}
+ .mobile-odds-toolbar button:disabled{opacity:.42;cursor:default}
+}
+</style></head><body class="nar-lab"><main><header class="site-header"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18M6 17v-6l4-3 1-5 3 3 4 3 2 5-4 1-3-3-3 2v3Z"/></svg></div><div><h1>NAR RACE <span>LAB</span></h1><div class="brand-sub">RACE ANALYTICS / 南関競馬フォーメーション表</div></div></div><div class="release">VERSION 27<small>2025 RESEARCH</small></div></header><div id="overview">2025年第一群｜南関4場・全9券種・既存166区分＋新馬戦専用12区分｜研究Ver.3.1</div><div class="notice">確定人気で事後最適化した参考表示。独立検証は未実施。締切前の人気は確定人気と異なる場合があります。結果はブラウザ内で取得・照合し、GitHubには保存しません。</div><div class="workspace"><div class="mobile-race-nav" aria-label="スマートフォン用レース操作"><div class="mobile-top"><div class="mobile-context"><span id="mobileMeetingLabel">開催日・競馬場</span><small id="mobileGradeLabel">評価A</small></div><button type="button" id="mobileToggle" aria-expanded="true" aria-controls="raceControls"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span id="mobileToggleLabel">設定を閉じる</span></button></div><div class="mobile-race-switch"><button type="button" id="mobilePrev" disabled>‹ 前R</button><strong id="mobileRaceNumber" aria-live="polite">— R</strong><button type="button" id="mobileNext" disabled>次R ›</button></div><p id="mobileIssue" role="status" hidden></p></div><aside class="sidebar" id="raceControls" aria-label="レース選択"><div class="eyebrow">SOURCE <span>公式データ取得元</span></div><select id="sourceMode" aria-label="公式データ取得元" style="width:100%"><option value="nar" selected>地方競馬情報サイト（復旧用）</option><option value="nankan">南関公式（従来）</option></select><p class="note">南関公式でアクセス拒否を確認したため、別の公式提供元を初期設定にしています。</p><div class="eyebrow">SESSION <span>開催情報</span></div><div class="row"><label for="meetDate">開催日</label><input id="meetDate" type="date"><button id="meetLoad">開催を検索</button></div><div class="eyebrow">VENUE <span>競馬場</span></div><div id="meetList"></div><div class="eyebrow">GRADE <span>評価フィルター</span></div><div id="labGrade" class="grade-filter" role="group" aria-label="評価で絞り込み"><label><input type="checkbox" data-grade-filter="A" checked>評価A</label><label><input type="checkbox" data-grade-filter="B">評価B</label></div><div class="eyebrow">RACE <span>レース選択</span></div><div id="raceList"></div><p id="meetStatus" role="status"></p><details><summary>URLで直接指定（予備）</summary><input id="directUrl" type="url" style="width:100%;font:inherit" placeholder="https://www.nankankeiba.com/uma_shosai/…"><button id="directRun">取得して表示</button></details><p id="selectedRace" class="note" aria-live="polite">レース未選択</p><div class="eyebrow">UPDATE <span>データ更新</span></div><div class="update-buttons"><button id="refreshOdds" disabled>オッズを再取得</button><button id="refreshResult" disabled>結果を再取得</button></div><p id="resultStatus" class="note" role="status"></p><details><summary>取得データの検証</summary><p id="verifyStatus" class="note">未取得</p><p class="note">同じ取得データを再解析し、人気順位・枠・全券種の組番を照合します。従来版との実機比較ではありません。</p></details><p id="directStatus" role="status">初期化待ち</p><p id="transportStatus" class="note" role="status">通信経路：未取得</p><p class="note">直接通信に失敗した場合は公式公開データ専用中継を使用します。取得失敗時は最新データを推測しません。</p></aside><div class="dashboard"><div class="mobile-odds-toolbar"><button type="button" id="mobileRefreshOdds" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a8 8 0 0 1 13-4l2 2M4 17l2 2a8 8 0 0 0 13-4"/></svg><span id="mobileRefreshOddsLabel">オッズを再取得</span></button></div><div id="out"></div><div class="details-panel"><details><summary>研究仕様・制約</summary><p class="note">最大払戻1レース分を0円にした成績で的中率10%以上・修正回収率100%以上。Aは95%下限100%以上、Bは券種別設定払戻率以上。単勝・複勝は頭数の20%以下（切り捨て）、馬連・馬単・ワイド・枠連・枠単10点以下、三連複・三連単20点以下。A優先、同ランク内は回収率最大。</p><p class="note">通常設定は6〜16頭。競走名に「新馬」を含むレースでは南関4場統合・頭数別の新馬戦専用設定のみを使用（5〜9頭で12区分、125レースから探索）。通常設定は新馬戦を除いて再学習したものではありません。単勝オッズ昇順（同値は馬番順）。枠人気は各枠の最上位人気馬で決定し、発売不可の組合せは除外。2025年探索成績であり将来の収益を保証しません。</p></details><details><summary>保存済みデータ</summary><p class="note">過去にGitHubへ保存したデータは従来版で閲覧できます。</p><a href="./v50_market_form.html">従来版を開く</a></details></div></div></div><footer class="site-footer"><a href="jra_market_form.html">中央競馬</a>　<a href="boatrace_market_form.html">競艇</a>　<a href="https://www.nankankeiba.com/">南関公式</a></footer></main><script>window.addEventListener("error",function(e){document.getElementById("directStatus").textContent="JavaScriptエラー: "+e.message;});window.addEventListener("unhandledrejection",function(e){document.getElementById("directStatus").textContent="処理エラー: "+String(e.reason);});</script><script>
 const LT = (function(){
 /* learn_core: v50_learn_table.html（learn-table-1, SHA-256 3a794b60366891a4…）の69〜79行と96〜350行をそのまま切り出したもの */
 const norm = s => (s || "").replace(/[\s　]+/g, " ").trim();
@@ -826,7 +834,7 @@ function chooseSource(initial){return $("sourceMode").value==="nar"?searchNarMee
 
 
 // BEGIN MOBILE_NAV_V24
-let mobileMeeting=null,mobileSelectionPending=false,mobileOpen=true,mobileQuickNavigation=false,mobileQuickRace=null;
+let mobileMeeting=null,mobileSelectionPending=false,mobileOpen=true,mobileQuickNavigation=false,mobileQuickRace=null,mobileOddsRefreshing=false;
 function mobileSetOpen(open){
  mobileOpen=!!open;
  const workspace=$("raceControls").parentElement;
@@ -859,6 +867,8 @@ function mobileSync(){
  $("mobileGradeLabel").textContent=gradeFilter.A&&gradeFilter.B?"評価A・B":gradeFilter.A?"評価A":gradeFilter.B?"評価B":"評価未選択";
  $("mobileRaceNumber").textContent=current?current.race+"R":"— R";
  const t=mobileTargets();$("mobilePrev").disabled=busy||!t.prev||t.prev.disabled;$("mobileNext").disabled=busy||!t.next||t.next.disabled;
+ $("mobileRefreshOdds").disabled=busy||$("refreshOdds").disabled;
+ $("mobileRefreshOddsLabel").textContent=mobileOddsRefreshing&&busy?"オッズ取得中…":"オッズを再取得";
 }
 function mobileBeginSelection(){if(!mobileQuickNavigation)mobileQuickRace=null;mobileSelectionPending=true;$("mobileIssue").hidden=true;}
 function mobileAfterBusy(){
@@ -873,7 +883,7 @@ function mobileAfterBusy(){
   const failed=failedResult||failedSelection||failedMeeting;
   $("mobileIssue").textContent=failedResult?"結果取得エラー。設定から詳細を確認できます。":"取得エラー。設定から詳細を確認できます。";
   $("mobileIssue").hidden=!failed;
-  mobileQuickNavigation=false;mobileSelectionPending=false;
+  mobileQuickNavigation=false;mobileSelectionPending=false;mobileOddsRefreshing=false;
   if(mobileCurrent())mobileQuickRace=null;
   mobileSync();return;
  }
@@ -894,10 +904,18 @@ function mobileNavigate(dir){
  mobileQuickRace={...mobileMeeting,race};mobileQuickNavigation=true;
  try{target.click();}finally{if(!busy&&mobileQuickNavigation){mobileQuickNavigation=false;mobileQuickRace=null;mobileSync();}}
 }
+function mobileRefreshOdds(){
+ if(busy||$("refreshOdds").disabled)return;
+ mobileQuickRace=mobilePosition();mobileQuickNavigation=true;mobileOddsRefreshing=true;
+ try{$("refreshOdds").click();}finally{
+  if(!busy&&mobileQuickNavigation){mobileQuickNavigation=false;mobileQuickRace=null;mobileOddsRefreshing=false;mobileSync();}
+ }
+}
 function bindMobileNav(){
  $("mobileToggle").onclick=()=>mobileSetOpen(!mobileOpen);
  $("mobilePrev").onclick=()=>mobileNavigate("prev");
  $("mobileNext").onclick=()=>mobileNavigate("next");
+ $("mobileRefreshOdds").onclick=mobileRefreshOdds;
  for(const c of document.querySelectorAll("#labGrade input[data-grade-filter]"))c.addEventListener("change",mobileSync);
  mobileSetOpen(true);mobileSync();
 }
