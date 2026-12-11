@@ -19,7 +19,8 @@ jobs:
           from concurrent.futures import ThreadPoolExecutor
           base='https://www.keiba.go.jp/KeibaWeb/'
           q='?'+urllib.parse.urlencode({'k_babaCode':'19','k_raceDate':'2025/12/11','k_raceNo':'1'})
-          paths={'list':'TodayRaceInfo/RaceList'+q,'card':'TodayRaceInfo/DebaTable'+q,'odds':'TodayRaceInfo/OddsTanFuku'+q,'result':'TodayRaceInfo/RaceMarkTable'+q,'month':'MonthlyConveneInfo/MonthlyConveneInfoTop?k_year=2025&k_month=12'}
+          qnow='?'+urllib.parse.urlencode({'k_babaCode':'19','k_raceDate':'2026/12/11','k_raceNo':'12'})
+          paths={'livecard':'TodayRaceInfo/DebaTable'+qnow,'liveodds':'TodayRaceInfo/OddsTanFuku'+qnow,'livelist':'TodayRaceInfo/RaceList'+qnow,'list':'TodayRaceInfo/RaceList'+q,'card':'TodayRaceInfo/DebaTable'+q,'odds':'TodayRaceInfo/OddsTanFuku'+q,'result':'TodayRaceInfo/RaceMarkTable'+q,'month':'MonthlyConveneInfo/MonthlyConveneInfoTop?k_year=2025&k_month=12'}
           class P(HTMLParser):
             def __init__(self):
               super().__init__(convert_charrefs=True);self.stack=[];self.tables=[];self.heading=[];self.links=[];self.h=None
@@ -51,10 +52,15 @@ jobs:
               p=P();p.feed(html)
               print('BEGIN',k,'HEAD',[(a,' '.join(b.split())[:150]) for a,b in p.heading][:25],'LINKS',list(dict.fromkeys(p.links))[:16])
               for t in p.tables:
+                if t['class'].startswith('arrival'):continue
                 rows=t['rows']
                 if not rows:continue
                 print('TABLE',k,t['class'],t['id'],'COUNT',len(rows))
-                for rr in rows[:4]:
+                if k=='result' and any(any(c[1]=='refundMoney' for c in rr) for rr in rows): chosen=rows
+                elif k=='livecard' and any(any(c[1]=='horseNum' for c in rr) for rr in rows): chosen=[rr for rr in rows if any(c[1]=='horseNum' for c in rr)][:20]
+                elif k=='liveodds': chosen=rows[:20]
+                else: chosen=rows[:4]
+                for rr in chosen:
                   print('ROW',k,[(a,b,c,d,' '.join(e.split())[:100]) for a,b,c,d,e in rr][:40])
               print('END',k)
             except Exception as e:print('ERROR',k,type(e).__name__,str(e)[:200])
