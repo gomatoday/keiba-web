@@ -1,0 +1,64 @@
+name: Inspect official ticket odds formats
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-ticket-odds.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,urllib.parse,re,concurrent.futures
+          from html.parser import HTMLParser
+          base='https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/'
+          q='?'+urllib.parse.urlencode({'k_babaCode':19,'k_raceDate':'2026/12/11','k_raceNo':12})
+          def get(url):
+              with urllib.request.urlopen(url,timeout=15) as r:return r.read().decode('utf-8')
+          class P(HTMLParser):
+              def __init__(self):super().__init__();self.links=[];self.tables=[];self.stack=[];self.h=None;self.hs=[];self.forms=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='a' and 'Odds' in a.get('href',''):self.links.append(a['href'])
+                  if t in ['h3','h4']:self.h=[t,a,'']
+                  if t in ['form','select','option','input']:self.forms.append((t,a))
+                  if t=='table':
+                      z={'a':a,'rows':[],'row':None,'cell':None};self.tables.append(z);self.stack.append(z)
+                  if self.stack:
+                      z=self.stack[-1]
+                      if t=='tr':z['row']=[];z['rows'].append(z['row'])
+                      if t in ['td','th'] and z['row'] is not None:
+                          z['cell']=[t,a,''];z['row'].append(z['cell'])
+              def handle_endtag(self,t):
+                  if self.h and t==self.h[0]:self.hs.append(self.h);self.h=None
+                  if self.stack:
+                      z=self.stack[-1]
+                      if t in ['td','th']:z['cell']=None
+                      if t=='tr':z['row']=None
+                      if t=='table':self.stack.pop()
+              def handle_data(self,x):
+                  if self.h:self.h[2]+=x
+                  if self.stack and self.stack[-1]['cell'] is not None:self.stack[-1]['cell'][2]+=x
+          html=get(base+'OddsTanFuku'+q);p=P();p.feed(html)
+          urls=list(dict.fromkeys(urllib.parse.urljoin(base,x) for x in p.links))
+          print('LINKS', [x for x in urls if 'k_raceNo=12' in x and 'k_babaCode=19' in x])
+          pages={}
+          for u in urls:
+              x=urllib.parse.urlsplit(u);a=urllib.parse.parse_qs(x.query)
+              if a.get('k_raceNo')==['12'] and a.get('k_babaCode')==['19']:pages.setdefault(x.path,u)
+          def run(kv):
+              k,u=kv
+              try:
+                  h=get(u);p=P();p.feed(h)
+                  print('PAGE',k,'HEAD',[(x[0],x[1],' '.join(x[2].split())) for x in p.hs[:6]],'FORMS',p.forms[:20],'TABLES',len(p.tables))
+                  for t in p.tables[:5]:
+                      print('TABLE',k,t['a'],'ROWS',len(t['rows']))
+                      for row in t['rows'][:4]:
+                          print('ROW',k,[(tag,a,' '.join(v.split())[:50]) for tag,a,v in row[:22]])
+              except Exception as e:print('ERROR',k,str(e))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:list(ex.map(run,pages.items()))
+          PY
