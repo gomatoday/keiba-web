@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 899a33973dfd1020a38c7e038566a7cd99e2e936
+          ref: 716bcffeefa3e2e4c9a80b3e5a90f2723e3470f0
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -37,7 +37,7 @@ jobs:
             await page.route('https://jra-data-proxy.gomagomatoday.workers.dev/**', route=>route.abort());
             await page.goto(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE,'jra_market_form.html')).href);
             await page.waitForFunction(()=>!busy);
-            assert.match(await page.title(), /Version 26/);
+            assert.match(await page.title(), /Version 27/);
             const selected=await page.evaluate(()=>{
               let best=null;
               for(const [v,ns] of Object.entries(DATA.patterns))for(const [n,ks] of Object.entries(ns)){
@@ -174,13 +174,55 @@ jobs:
             }
             assert.deepEqual(errors,[]);
             console.log('MOBILE_NAV_QA_PASS');
+            // Freeze an unfinished 2025 synthetic race, reload the browser and verify persistence.
+            const lock=await page.evaluate(()=>{
+              window.qaOriginalLoadAuto=loadAuto; // previous mock is replaced below with the original source after reload
+              gradeFilter.A=gradeFilter.B=true;finishes=[];payouts=[];render();
+              const c=[...document.querySelectorAll('.bet-table input[data-key]')].find(x=>!x.disabled);
+              if(!c)throw Error('no fixture ticket');
+              const kind=c.dataset.kind;const id=c.dataset.key;c.click();
+              const stored=JSON.parse(localStorage.getItem(id));
+              return {id,kind,card:current.card,race:current,horseOrder:horses.map(h=>h.no),stored,lock:readOddsLock(current.card)};
+            });
+            assert.ok(lock.lock);
+            assert.ok(lock.stored.tickets.length);
+            assert.ok(await page.locator('.purchase-lock').isVisible());
+            await page.reload();
+            await page.waitForFunction(()=>!busy);
+            const persisted=await page.evaluate(x=>({ticket:JSON.parse(localStorage.getItem(x.id)),lock:readOddsLock(x.card),view:lastLockedView()}),lock);
+            assert.deepEqual(persisted.ticket,lock.stored);
+            assert.deepEqual(persisted.lock.horses.map(h=>h.no),lock.horseOrder);
+            assert.ok(persisted.view);
+            const check=await page.evaluate(async x=>{
+              const day=raceIdentity(x.card).slice(-8),mid=raceIdentity(x.card).slice(0,10)+day;
+              meetings=[{id:mid,date:day,label:'中京'}];
+              chooseMeet=async()=>{races=[x.race];raceButtons();};
+              refreshRace=async r=>r;findResultLink=async()=>null;
+              let fetched=0;showFreshOdds=async()=>{fetched++;};
+              const restored=await restoreLockedView();
+              const before=fetched,actual=JSON.parse(localStorage.getItem(x.id));
+              const c=document.querySelector('.bet-table input[data-kind="'+x.kind+'"]');
+              const checked=c?.checked===true;const same=JSON.stringify(actual)===JSON.stringify(x.stored);
+              const frozenOrder=horses.map(h=>h.no);
+              await loadOdds(x.race);const manual=fetched===1;
+              let result=0;findResultLink=async()=>({type:'S'});page=async()=>({});resultState=()=> 'published';loadResult=async()=>{result++;};
+              await loadAuto(x.race);
+              findResultLink=async()=>null;
+              if(c)c.click();
+              const unlocked=!hasPurchase(x.card)&&!readOddsLock(x.card);
+              await loadAuto(x.race);
+              return {restored,before,checked,same,frozenOrder,manual,result,unlocked,fetched};
+            },lock);
+            console.log('PURCHASE_LOCK_QA',JSON.stringify(check));
+            assert.equal(check.restored,true);assert.equal(check.before,0);assert.equal(check.checked,true);assert.equal(check.same,true);assert.deepEqual(check.frozenOrder,lock.horseOrder);assert.equal(check.manual,true);assert.equal(check.result,1);assert.equal(check.unlocked,true);assert.equal(check.fetched,2);
+            console.log('PURCHASE_LOCK_QA_PASS');
             console.log('LOCAL_BROWSER_QA_PASS');
             const live=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
             const liveErrors=[];live.on('pageerror',e=>liveErrors.push(String(e)));
-            const response=await live.goto('https://gomatoday.github.io/keiba-web/jra_market_form.html?v=26',{waitUntil:'domcontentloaded',timeout:30000});
+            const response=await live.goto('https://gomatoday.github.io/keiba-web/jra_market_form.html?v=27',{waitUntil:'domcontentloaded',timeout:30000});
             assert.ok(response&&response.ok(),'public HTTP status');
-            assert.match(await live.title(),/Version 26/);
-            assert.ok(await live.evaluate(()=>[...document.querySelectorAll('style')].some(x=>x.textContent.includes('JRA mobile controls only'))),'public final revision');
+            assert.match(await live.title(),/Version 27/);
+            assert.ok(await live.evaluate(()=>[...document.querySelectorAll('style')].some(x=>x.textContent.includes('.purchase-lock'))),'public final revision');
             await live.waitForFunction(()=>!busy,{},{timeout:30000}).catch(()=>{});
             console.log('PUBLIC',JSON.stringify({http:response.status(),title:await live.title(),status:await live.locator('#status').textContent(),venueButtons:await live.locator('#meet button').count(),raceButtons:await live.locator('#race button').count(),pageErrors:liveErrors}));
             assert.deepEqual(liveErrors,[]);
