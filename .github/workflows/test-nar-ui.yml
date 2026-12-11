@@ -1,4 +1,4 @@
-name: Verify NAR Race Lab mobile navigation
+name: Verify NAR race title and mobile navigation
 on:
   push:
     branches: [main]
@@ -35,7 +35,7 @@ jobs:
           // Use the real application code with startup and timer disabled; live fetches go through deployed worker.
           const safe=main.replace('bindLabSidebar();bindMobileNav();setInterval(updateLabClock,1000);chooseSource(true);','bindLabSidebar();bindMobileNav();');
           const wrapFetch=(url,opts={})=>fetch(url,{...opts,headers:{...opts.headers,Origin:'https://gomatoday.github.io'}});
-          const app=new Function('document','DOMParser','localStorage','fetch','window','setInterval',safe+'\nreturn {narDoc,narMonth,narList,narOdds,narResult,searchNarMeetings,loadNarRace,loadNarMeeting,forms,raceHtml,boughtKey,gradeFilter,RES,LEDGER,DEBUT_LEDGER,mobileSetOpen,mobileSync,mobileTargets,mobileNavigate,setBusy,getBusy:()=>busy};')(doc,DOMParser,localStorage,wrapFetch,{},()=>0);
+          const app=new Function('document','DOMParser','localStorage','fetch','window','setInterval',safe+'\nreturn {narDoc,narMonth,narList,narOfficialHeader,narRaceHeader,narResolveTitle,narOdds,narResult,searchNarMeetings,loadNarRace,loadNarMeeting,forms,raceHtml,boughtKey,gradeFilter,RES,LEDGER,DEBUT_LEDGER,mobileSetOpen,mobileSync,mobileTargets,mobileNavigate,setBusy,getBusy:()=>busy};')(doc,DOMParser,localStorage,wrapFetch,{},()=>0);
           assert.equal(Object.keys(app.LEDGER).length,166);assert.equal(Object.keys(app.DEBUT_LEDGER).length,12);
           const day='20251211',venue='19';
           const month=app.narMonth(await app.narDoc('month',day),day);assert(month.some(m=>m.day===day&&m.venue===venue));
@@ -85,8 +85,33 @@ jobs:
           console.log('MOBILE_NAVIGATION_PASS: initial open, auto close, toggle, previous/next, busy lock, grade summary, error auto open');
           assert(html.includes('@media(max-width:850px)')&&html.includes('.workspace.mobile-menu-closed>.sidebar{display:none}')&&html.includes('.mobile-race-nav{display:none}'));
           console.log('MOBILE_ONLY_CSS_PASS');
+          // Operational check: verify current race identity/name only, without collecting 2026 outcomes.
+          const today='20261211';
+          const current=app.narList(await app.narDoc('list',today,venue),{day:today,venue});
+          let resolved=0;
+          for(const n of [7,8,9]){
+            const race=current.find(x=>x.race===n);assert(race);
+            const oddsDoc=await app.narDoc('odds',today,venue,n);
+            const official=app.narOfficialHeader(oddsDoc,race);assert(official,'official header');
+            assert.notEqual(race.title.replace(/\s/g,''),official.title.replace(/\s/g,''),'original mismatch not reproduced');
+            assert.throws(()=>app.narRaceHeader(oddsDoc,race),/競走名/);
+            const verified=await app.narResolveTitle(oddsDoc,race);
+            assert.equal(verified.listTitle,race.title);assert.equal(verified.title,official.title);
+            assert(app.narRaceHeader(oddsDoc,verified));
+            assert.equal(app.narOfficialHeader(oddsDoc,{...race,race:n===9?8:9}),null);
+            assert.equal(app.narOfficialHeader(oddsDoc,{...race,venue:'20'}),null);
+            assert.equal(app.narOfficialHeader(oddsDoc,{...race,day:'20261210'}),null);
+            const tampered=oddsDoc.querySelector('h3:not(.naviTitle)');
+            // Use the exact identified title, not an unrelated page heading.
+            const titleNode=[...oddsDoc.querySelectorAll('h3')].find(h=>h.textContent.normalize('NFKC').replace(/\s+/g,'').trim()===official.title.replace(/\s+/g,''));
+            assert(titleNode);titleNode.textContent='不一致テスト用競走名';
+            await assert.rejects(()=>app.narResolveTitle(oddsDoc,race),/正式競走名が一致しません/);
+            console.log('NAR_TITLE_RESOLVED',n,JSON.stringify(race.title),JSON.stringify(verified.title));resolved++;
+          }
+          assert.equal(resolved,3);
+          console.log('NAR_TITLE_IDENTITY_PASS');
           let published=false;
-          for(let i=0;i<6;i++){const response=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=24',{signal:AbortSignal.timeout(18000)});const pub=await response.text();if(response.ok&&pub.includes('VERSION 24')&&pub.includes('BEGIN MOBILE_NAV_V24')){published=true;break;}await new Promise(r=>setTimeout(r,3000));}
-          assert(published,'Pages version 24 not available');
-          console.log('PUBLISHED_V24_PASS');
+          for(let i=0;i<6;i++){const response=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=25',{signal:AbortSignal.timeout(18000)});const pub=await response.text();if(response.ok&&pub.includes('VERSION 25')&&pub.includes('function narResolveTitle')){published=true;break;}await new Promise(r=>setTimeout(r,3000));}
+          assert(published,'Pages version 25 not available');
+          console.log('PUBLISHED_V25_PASS');
           NODE
