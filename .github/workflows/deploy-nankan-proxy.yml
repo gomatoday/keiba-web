@@ -30,20 +30,31 @@ jobs:
           workingDirectory: nankan-proxy
           wranglerVersion: '4.172.1'
           command: deploy
-      - name: Verify health, calendar and CORS (no race outcomes)
+      - name: Verify NAR official alternate provider and CORS
         run: |
           node --input-type=module <<'NODE'
           const base='https://nankan-data-proxy.gomagomatoday.workers.dev';
           const headers={Origin:'https://gomatoday.github.io'};
-          const health=await fetch(base+'/health',{headers,signal:AbortSignal.timeout(15000)});
-          if(!health.ok||(await health.json()).ok!==true)throw Error('relay health unavailable');
-          const p='/calendar/202610.do';
-          const url=base+'/page?'+new URLSearchParams({path:p});
-          const r=await fetch(url,{headers,signal:AbortSignal.timeout(20000)});
-          console.log('CALENDAR_RELAY_HTTP',r.status,'CORS',r.headers.get('access-control-allow-origin'));
-          if(!r.ok)throw Error(await r.text());
-          if(r.headers.get('access-control-allow-origin')!==headers.Origin||r.headers.get('x-nankan-path')!==p)throw Error('relay identity or CORS mismatch');
-          const html=new TextDecoder('shift_jis').decode(await r.arrayBuffer());
-          if(!/\/program\/\d{8}(?:18|19|20|21)\d{4}\.do/.test(html))throw Error('calendar links unavailable');
-          console.log('CALENDAR_RELAY_VALID');
+          let ready=false;
+          for(let i=0;i<6;i++){
+            try{const r=await fetch(base+'/health',{headers,signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.json()).version===2){ready=true;break;}}catch{}
+            await new Promise(r=>setTimeout(r,3000));
+          }
+          if(!ready)throw Error('relay health/version unavailable');
+          const cases=[
+            ['month','20251211','','','月別開催日程'],
+            ['list','20251211','19','','当日メニュー'],
+            ['card','20251211','19','1','枠番'],
+            ['result','20251211','19','1','払戻金'],
+            ['odds','20261211','19','12','単勝オッズ']
+          ];
+          const checks=await Promise.all(cases.map(async ([type,date,venue,race,marker])=>{
+            const q=new URLSearchParams({type,date});if(venue)q.set('venue',venue);if(race)q.set('race',race);
+            try{const r=await fetch(base+'/nar?'+q,{headers,signal:AbortSignal.timeout(25000)});
+            const html=await r.text();
+            const ok=r.ok&&r.headers.get('access-control-allow-origin')===headers.Origin&&r.headers.get('x-nar-identity')===[type,date,venue,race].join(':')&&html.includes(marker);
+            console.log('NAR_LIVE',type,r.status,ok?'PASS':'FAIL',r.ok?'':html.slice(0,150));return ok;
+            }catch(e){console.log('NAR_LIVE',type,'ERROR',e.name);return false;}
+          }));
+          if(!checks.every(Boolean))process.exitCode=1;
           NODE
