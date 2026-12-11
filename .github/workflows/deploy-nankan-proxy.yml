@@ -1,0 +1,49 @@
+name: Deploy Nankan public race relay
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'nankan-proxy/**'
+      - '.github/workflows/deploy-nankan-proxy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nankan-proxy-deploy
+  cancel-in-progress: false
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit tests
+        run: node nankan-proxy/test.mjs
+      - name: Deploy dedicated read-only Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: nankan-proxy
+          wranglerVersion: '4.172.1'
+          command: deploy
+      - name: Verify health, calendar and CORS (no race outcomes)
+        run: |
+          node --input-type=module <<'NODE'
+          const base='https://nankan-data-proxy.gomagomatoday.workers.dev';
+          const headers={Origin:'https://gomatoday.github.io'};
+          const health=await fetch(base+'/health',{headers,signal:AbortSignal.timeout(15000)});
+          if(!health.ok||(await health.json()).ok!==true)throw Error('relay health unavailable');
+          const p='/calendar/202610.do';
+          const url=base+'/page?'+new URLSearchParams({path:p});
+          const r=await fetch(url,{headers,signal:AbortSignal.timeout(20000)});
+          console.log('CALENDAR_RELAY_HTTP',r.status,'CORS',r.headers.get('access-control-allow-origin'));
+          if(!r.ok)throw Error(await r.text());
+          if(r.headers.get('access-control-allow-origin')!==headers.Origin||r.headers.get('x-nankan-path')!==p)throw Error('relay identity or CORS mismatch');
+          const html=new TextDecoder('shift_jis').decode(await r.arrayBuffer());
+          if(!/\/program\/\d{8}(?:18|19|20|21)\d{4}\.do/.test(html))throw Error('calendar links unavailable');
+          console.log('CALENDAR_RELAY_VALID');
+          NODE
