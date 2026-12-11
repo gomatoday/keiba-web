@@ -1,0 +1,40 @@
+name: Check Nankan connection
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-nankan-connection.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public endpoints and published page
+        run: |
+          node --input-type=module <<'NODE'
+          const base='https://nankan-data-proxy.gomagomatoday.workers.dev';
+          const origin='https://gomatoday.github.io';
+          const path='/calendar/202610.do';
+          const check=async (name,url,verify)=>{
+            try{
+              const r=await fetch(url,{headers:{Origin:origin},redirect:'manual',signal:AbortSignal.timeout(18000)});
+              console.log(name,'HTTP',r.status,'CORS',r.headers.get('access-control-allow-origin'),'location',r.headers.get('location'));
+              const buf=await r.arrayBuffer();
+              if(!r.ok){console.log(name,'ERROR',new TextDecoder().decode(buf).slice(0,200));return false;}
+              const ok=verify(r,buf);
+              console.log(name,'VALID',ok);
+              return ok;
+            }catch(e){console.log(name,'ERROR',e.name,e.message);return false;}
+          };
+          const calendar=(r,b)=>/\/program\/\d{8}(?:18|19|20|21)\d{4}\.do/.test(new TextDecoder('shift_jis').decode(b));
+          const checks=await Promise.all([
+            check('DIRECT','https://www.nankankeiba.com'+path,calendar),
+            check('HEALTH',base+'/health',(r,b)=>JSON.parse(new TextDecoder().decode(b)).ok===true),
+            check('RELAY',base+'/page?path='+encodeURIComponent(path),(r,b)=>r.headers.get('x-nankan-path')===path&&r.headers.get('access-control-allow-origin')===origin&&calendar(r,b)),
+            check('PAGES',origin+'/keiba-web/v50_market_form_direct.html?v=22',(r,b)=>new TextDecoder().decode(b).includes('VERSION 22'))
+          ]);
+          if(!checks[2]||!checks[3])process.exitCode=1;
+          NODE
