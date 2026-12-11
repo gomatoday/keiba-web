@@ -11,7 +11,7 @@ const error=(code,status)=>new Response(JSON.stringify({error:code}),{status,hea
 // Independent official NAR data provider. The original host is not retried through other identities.
 export function narRequest(u){
  const q=u.searchParams,type=q.get("type"),date=q.get("date"),venue=q.get("venue")||"",race=q.get("race")||"";
- if(!["month","list","card","odds","result"].includes(type)||!/^20\d{6}$/.test(date||""))return null;
+ if(!["month","list","card","odds","result","waku","umaren","umatan","wide","sanrenpuku","sanrentan"].includes(type)||!/^20\d{6}$/.test(date||""))return null;
  const d=new Date(date.slice(0,4)+"-"+date.slice(4,6)+"-"+date.slice(6,8)+"T00:00:00Z");
  if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10).replace(/-/g,"")!==date)return null;
  const keys=type==="month"?["type","date"]:type==="list"?["type","date","venue"]:["type","date","venue","race"];
@@ -19,7 +19,7 @@ export function narRequest(u){
  const base="https://www.keiba.go.jp/KeibaWeb/";
  if(type==="month")return {url:base+"MonthlyConveneInfo/MonthlyConveneInfoTop?"+new URLSearchParams({k_year:date.slice(0,4),k_month:String(Number(date.slice(4,6)))}),identity:[type,date,"",""].join(":")};
  if(!/^(18|19|20|21)$/.test(venue)||type!=="list"&&!/^(?:[1-9]|1[0-6])$/.test(race))return null;
- const page={list:"RaceList",card:"DebaTable",odds:"OddsTanFuku",result:"RaceMarkTable"}[type],params={k_babaCode:venue,k_raceDate:date.slice(0,4)+"/"+date.slice(4,6)+"/"+date.slice(6,8)};
+ const page={list:"RaceList",card:"DebaTable",odds:"OddsTanFuku",result:"RaceMarkTable",waku:"OddsWakuLenFukuTan",umaren:"OddsUmLenFuku",umatan:"OddsUmLenTan",wide:"OddsWide",sanrenpuku:"Odds3LenFuku",sanrentan:"Odds3LenTan"}[type],params={k_babaCode:venue,k_raceDate:date.slice(0,4)+"/"+date.slice(4,6)+"/"+date.slice(6,8)};
  if(type!=="list")params.k_raceNo=race;
  return {url:base+"TodayRaceInfo/"+page+"?"+new URLSearchParams(params),identity:[type,date,venue,race].join(":")};
 }
