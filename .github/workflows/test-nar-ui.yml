@@ -98,6 +98,8 @@ jobs:
             const verified=await app.narResolveTitle(oddsDoc,race);
             assert.equal(verified.listTitle,race.title);assert.equal(verified.title,official.title);
             assert(app.narRaceHeader(oddsDoc,verified));
+            const parsed=app.narOdds(oddsDoc,verified);assert(parsed&&Object.keys(parsed.pops).length>0,'operational odds parse failed');
+            console.log('NAR_ODDS_PARSE_PASS',n);
             assert.equal(app.narOfficialHeader(oddsDoc,{...race,race:n===9?8:9}),null);
             assert.equal(app.narOfficialHeader(oddsDoc,{...race,venue:'20'}),null);
             assert.equal(app.narOfficialHeader(oddsDoc,{...race,day:'20261210'}),null);
@@ -111,7 +113,7 @@ jobs:
           assert.equal(resolved,3);
           console.log('NAR_TITLE_IDENTITY_PASS');
           let published=false;
-          for(let i=0;i<6;i++){const response=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=25',{signal:AbortSignal.timeout(18000)});const pub=await response.text();if(response.ok&&pub.includes('VERSION 25')&&pub.includes('function narResolveTitle')){published=true;break;}await new Promise(r=>setTimeout(r,3000));}
+          for(let i=0;i<12;i++){const response=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=25&verify='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(18000)});const pub=await response.text();if(response.ok&&pub.includes('VERSION 25')&&pub.includes('function narResolveTitle')){published=true;break;}await new Promise(r=>setTimeout(r,3000));}
           assert(published,'Pages version 25 not available');
           console.log('PUBLISHED_V25_PASS');
           NODE
