@@ -1,0 +1,62 @@
+name: Inspect NAR public HTML structure
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-nar-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect 2025 fixture pages only
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.parse, re
+          from html.parser import HTMLParser
+          from concurrent.futures import ThreadPoolExecutor
+          base='https://www.keiba.go.jp/KeibaWeb/'
+          q='?'+urllib.parse.urlencode({'k_babaCode':'19','k_raceDate':'2025/12/11','k_raceNo':'1'})
+          paths={'list':'TodayRaceInfo/RaceList'+q,'card':'TodayRaceInfo/DebaTable'+q,'odds':'TodayRaceInfo/OddsTanFuku'+q,'result':'TodayRaceInfo/RaceMarkTable'+q,'month':'MonthlyConveneInfo/MonthlyConveneInfoTop?k_year=2025&k_month=12'}
+          class P(HTMLParser):
+            def __init__(self):
+              super().__init__(convert_charrefs=True);self.stack=[];self.tables=[];self.heading=[];self.links=[];self.h=None
+            def handle_starttag(self,tag,attrs):
+              a=dict(attrs)
+              if tag in ['h1','h2','h3','h4']:self.h=[tag,'']
+              if tag=='a' and 'href' in a and any(x in a['href'] for x in ['TodayRaceInfo/','DebaTable','OddsTanFuku','RaceMarkTable','RaceList','MonthlyConveneInfo']):self.links.append(a['href'])
+              if tag=='table':
+                t={'class':a.get('class',''),'id':a.get('id',''),'rows':[],'row':None,'cell':None};self.stack.append(t);self.tables.append(t)
+              if self.stack:
+                t=self.stack[-1]
+                if tag=='tr':t['row']=[];t['rows'].append(t['row'])
+                if tag in ['td','th'] and t['row'] is not None:
+                  c=[tag,a.get('class',''),a.get('rowspan',''),a.get('colspan',''),''];t['row'].append(c);t['cell']=c
+            def handle_endtag(self,tag):
+              if self.h and tag==self.h[0]:self.heading.append(self.h);self.h=None
+              if self.stack:
+                t=self.stack[-1]
+                if tag in ['td','th']:t['cell']=None
+                if tag=='tr':t['row']=None
+                if tag=='table':self.stack.pop()
+            def handle_data(self,x):
+              if self.h:self.h[1]+=x
+              if self.stack and self.stack[-1]['cell'] is not None:self.stack[-1]['cell'][4]+=x
+          def run(kv):
+            k,path=kv
+            try:
+              with urllib.request.urlopen(base+path,timeout=18) as r:html=r.read().decode('utf-8',errors='replace')
+              p=P();p.feed(html)
+              print('BEGIN',k,'HEAD',[(a,' '.join(b.split())[:150]) for a,b in p.heading][:25],'LINKS',list(dict.fromkeys(p.links))[:16])
+              for t in p.tables:
+                rows=t['rows']
+                if not rows:continue
+                print('TABLE',k,t['class'],t['id'],'COUNT',len(rows))
+                for rr in rows[:4]:
+                  print('ROW',k,[(a,b,c,d,' '.join(e.split())[:100]) for a,b,c,d,e in rr][:40])
+              print('END',k)
+            except Exception as e:print('ERROR',k,type(e).__name__,str(e)[:200])
+          with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(run,paths.items()))
+          PY
