@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>競艇フォーメーション表 Version 3.3</title>
+<title>競艇フォーメーション表 Version 3.4</title>
 <style>
 *{box-sizing:border-box}body{font:15px system-ui;color:#222;max-width:1000px;margin:16px auto;padding:0 16px;min-width:0}h2{font-size:1.4rem}button,select,input{font:inherit}button{cursor:pointer;color:#222;background:#fff;border:1px solid #aaa;border-radius:5px;padding:8px 14px}button[aria-pressed=true]{background:#2456c9;border-color:#2456c9;color:white;font-weight:bold}button:disabled{opacity:.5}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:12px 0}td,th{border:1px solid #ccc;padding:7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eee}small,.sub{color:#555}details{margin:12px 0}summary{cursor:pointer;font-weight:600}a{color:#2456c9}.gradeA{font-weight:bold;color:#166534}.gradeB{font-weight:bold;color:#595959}.hit{background:#ffe2e2}.formation-grid{display:inline-grid;column-gap:.3em;align-items:start;max-width:100%;vertical-align:top}.formation-arrow{color:#888;text-align:center;white-space:nowrap}.formation-numbers{min-width:0;overflow-wrap:anywhere}.buttons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.buttons button{min-width:4.8em;margin:0}.grade-filter{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0}.grade-filter label{display:inline-flex;align-items:center;gap:5px}.grade-filter input{width:17px;height:17px;accent-color:#2456c9}.bet-table th:nth-child(1){width:4.4em}.bet-table th:nth-child(2){width:3.3em;text-align:center}.bet-table td:nth-child(2){text-align:center}.bet-table th:nth-child(4),.bet-table td:nth-child(4){width:4em;text-align:center}.stats-table{font-variant-numeric:tabular-nums}.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{width:4.6em;text-align:left}.matrix button{font:inherit;border:0;background:none;padding:0;min-width:0;text-decoration:underline;color:inherit}.matrix .active{background:#e0e8f1}.notice{border-left:3px solid #aaa;padding:4px 9px;margin:10px 0;color:#555;font-size:.9em}#status{white-space:pre-wrap;color:#555}#race button{min-width:44px;padding:8px 10px}#date{padding:5px}input[type=file]{max-width:100%}.empty{color:#666}.bar{margin:6px 0}#overview{font-size:.9em;color:#555}#raceInfo{margin:8px 0}#stats th:first-child{width:4.3em}
 @media(max-width:600px){body{margin:8px auto;padding:0 8px;font-size:14px}h2{font-size:1.15rem}#meet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#meet button{min-width:0;width:100%;padding:9px 3px}#race{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#race button{min-width:0;width:100%;padding:8px 2px}table{font-size:12px;margin:8px 0}td,th{padding:5px 3px}.bet-table th:nth-child(1){width:3.6em}.bet-table th:nth-child(2){width:2.6em}.bet-table th:nth-child(4),.bet-table td:nth-child(4){width:3.2em}.formation-grid{display:grid;width:100%;column-gap:2px}.matrix{font-size:11px}.matrix th:first-child,.matrix td:first-child{width:3.6em}.matrix td,.matrix th{padding:4px 1px}.stats-table{font-size:11px}.stats-table td,.stats-table th{padding:4px 2px}#stats th:first-child{width:3.4em}}
 #oddsInputs label{display:flex;flex-direction:column;gap:4px;min-width:0}#oddsInputs input{width:4.5em;padding:6px}#raceStatus{margin:8px 0}.ticket{display:inline-block;white-space:nowrap;margin:1px 7px 1px 0;font-variant-numeric:tabular-nums}.bar a{margin-right:8px}#mappingControls[hidden],details[hidden]{display:none}#date{max-width:100%}#raceLinks{font-size:.9em}@media(max-width:600px){#oddsInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#oddsInputs input{width:100%}#raceLinks a{display:inline-block;margin-bottom:5px}}
 .bet-table tr.hit td,.payout-table tr.hit td{background:#ffe2e2}.finish-table th:nth-child(1),.finish-table th:nth-child(2),.finish-table th:nth-child(4){width:4.4em}.payout-table th:first-child{width:5em}.payout-table th:last-child{width:7em;text-align:right}.payout-table td:last-child{text-align:right;font-variant-numeric:tabular-nums}.hitmark{color:#9a2424;font-weight:bold;font-size:.85em;margin-left:.35em}@media(max-width:600px){.finish-table th:nth-child(1),.finish-table th:nth-child(2),.finish-table th:nth-child(4){width:3.2em}.payout-table th:first-child{width:4.3em}.payout-table th:last-child{width:6em}}.method-label{display:block;font-size:.78em;line-height:1.3;color:#555;margin-top:3px}#raceStatus{white-space:pre-line}.over-note{display:block;font-size:.82em;color:#8a4d0b;margin-top:4px;line-height:1.35}.formation-grid{grid-auto-flow:column;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums}.formation-numbers{overflow-wrap:normal;word-break:normal}.formation-arrow{font-weight:400}
-/* Version 3.3 – Midnight Navy / Sidebar layout. Existing data and analysis logic preserved. */
+/* Version 3.4 – Midnight Navy / Sidebar layout. Existing data and analysis logic preserved. */
 :root{color-scheme:dark;--bg:#0b1424;--panel:#142237;--panel2:#1b2c44;--fg:#edf5ff;--muted:#a4b7ce;--line:#2a3d57;--accent:#54d5fa;--selected:#244c74;--green:#65e1b1;--hit:#4b2e40}
 html{background:var(--bg)}
 body{font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--fg);max-width:1440px;margin:0 auto;padding:24px 28px 18px}
@@ -47,18 +47,54 @@ table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;fo
 .check-note{font-size:11px;color:var(--muted)}
 #checkStorageStatus:not(:empty){margin-top:7px;color:#f5c77b}
 @media(max-width:480px){.bet-table th:nth-child(5),.bet-table td:nth-child(5){width:2.8em;padding:4px 2px}.bet-table th:first-child{width:4.1em}.bet-table td:nth-child(4){font-size:12px}.bet-check{width:19px;height:19px}.bet-table th:nth-child(4),.bet-table td:nth-child(4){width:2.5em}}
+/* V24: compact mobile race navigation. Desktop retains its original sidebar. */
+.mobile-race-nav{display:none}
+@media(max-width:850px){
+ .mobile-race-nav{display:grid;gap:8px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+ .mobile-race-nav .mobile-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+ .mobile-race-nav .mobile-context{min-width:0;flex:1;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:14px;font-weight:650}
+ .mobile-race-nav .mobile-context small{font-size:11px;font-weight:500;color:var(--muted)}
+ .mobile-race-nav button{margin:0;min-height:40px;padding:6px 9px;font-size:13px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--fg);white-space:nowrap}
+ .mobile-race-nav button:disabled{opacity:.42;cursor:default}
+ .mobile-race-nav #mobileToggle{color:var(--accent);display:flex;align-items:center;gap:5px}
+ .mobile-race-nav #mobileToggle[aria-expanded="true"]{background:var(--selected);border-color:var(--accent)}
+ .mobile-race-nav .mobile-race-switch{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,1fr) minmax(0,1fr);gap:7px;align-items:stretch}
+ .mobile-race-nav #mobileRaceNumber{display:grid;place-items:center;min-height:40px;background:var(--selected);border-radius:7px;color:var(--accent);font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
+ .mobile-race-nav #mobileRaceNumber:empty{display:none}
+ .mobile-race-nav #mobileIssue{margin:0;color:#ffb6bf;font-size:12px}
+ .workspace.mobile-menu-closed>.sidebar{display:none}
+}
+
+
+/* Move existing race controls between hosts; desktop wrappers have no layout box. */
+#desktopExtraHost,#raceExtraControls{display:contents}
+@media(max-width:850px){
+ .mobile-race-nav button{min-height:44px}
+ .mobile-race-nav #mobileRaceNumber{min-height:44px}
+ #mobileExtraHost:not(:empty){border-top:1px solid var(--line);margin-top:12px;padding-top:10px;min-width:0}
+ #mobileExtraHost #raceExtraControls{display:block;min-width:0}
+ #mobileExtraHost #raceStatus,#mobileExtraHost #refreshStatus{overflow-wrap:anywhere;font-size:12px}
+ #mobileExtraHost #raceLinks a{display:inline-block;margin-bottom:5px}
+ #mobileExtraHost #mappingControls{margin-top:9px;min-width:0}
+ #mobileExtraHost details{border-top:1px solid var(--line);padding-top:9px;font-size:12px}
+ #mobileExtraHost input:not([type=checkbox]){max-width:100%;min-width:0}
+ #mobileExtraHost #oddsInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #mobileExtraHost #oddsInputs input{width:100%}
+ .workspace,.dashboard,.mobile-race-nav{min-width:0;max-width:100%}
+ .mobile-race-nav #mobileIssue{overflow-wrap:anywhere}
+}
 </style></head><body>
-<header class="site-header"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 14h18l-4 5H7L3 14Z M8 14l4-8h4l2 8M2 22h20"/></svg></div><div><h1>BOAT RACE <span>LAB</span></h1><div class="brand-sub">RACE ANALYTICS / 競艇フォーメーション表</div></div></div><div class="release"><span>VERSION 3.3</span><small>2026 RESEARCH</small></div></header>
+<header class="site-header"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 14h18l-4 5H7L3 14Z M8 14l4-8h4l2 8M2 22h20"/></svg></div><div><h1>BOAT RACE <span>LAB</span></h1><div class="brand-sub">RACE ANALYTICS / 競艇フォーメーション表</div></div></div><div class="release"><span>VERSION 3.4</span><small>2026 RESEARCH</small></div></header>
 <div id="overview">2026年研究｜2026/01/01～12/07（12/01欠損）｜全国24場・7券種｜52,992レース</div>
 <div class="notice">過去データの研究結果を艇番へ換算する参考表示です。公式締切時オッズと正常確定結果はこのブラウザに24時間保存し、再選択時に再利用します。締切前オッズ・展示進入は確定値ではなく、研究成績の再現を保証しません。データ未取得・欠損では買い目を表示しません。点数上限超過時はフォーメーションを参考表示し、研究評価の対象外とします。</div>
-<div class="workspace"><aside class="sidebar" aria-label="レース選択"><div class="eyebrow">SESSION <span>開催情報</span></div><div class="bar date-controls"><label>開催日 <input type="date" id="date"></label> <button id="reload">開催情報を更新</button> <a id="officialDay" target="_blank" rel="noopener">公式開催一覧</a></div>
+<div class="workspace"><div class="mobile-race-nav" aria-label="スマートフォン用レース操作"><div class="mobile-top"><div class="mobile-context"><span id="mobileMeetingLabel">開催日・競艇場</span><small id="mobileGradeLabel">評価A・B</small></div><button type="button" id="mobileToggle" aria-expanded="true" aria-controls="raceControls"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span id="mobileToggleLabel">設定を閉じる</span></button></div><div class="mobile-race-switch"><button type="button" id="mobilePrev" disabled>‹ 前R</button><strong id="mobileRaceNumber" aria-live="polite">— R</strong><button type="button" id="mobileNext" disabled>次R ›</button></div><p id="mobileIssue" role="status" hidden></p></div><aside class="sidebar" id="raceControls" aria-label="レース選択"><div class="eyebrow">SESSION <span>開催情報</span></div><div class="bar date-controls"><label>開催日 <input type="date" id="date"></label> <button id="reload">開催情報を更新</button> <a id="officialDay" target="_blank" rel="noopener">公式開催一覧</a></div>
 <div id="scheduleStatus" role="status" class="sub"></div>
 <div class="eyebrow">ANALYSIS MODE <span>分析方式</span></div><div id="modes" class="buttons" aria-label="分析方式"></div>
 <div class="eyebrow">VENUE <span>開催場</span></div><div id="meet" class="buttons" aria-label="競艇場"></div>
 <div class="grade-filter"><label><input id="gradeA" type="checkbox" checked>評価A</label><label><input id="gradeB" type="checkbox" checked>評価B</label></div>
 <label class="grade-filter"><span><input type="checkbox" id="onlyQualified" checked> 研究候補のある開催場のみ表示</span></label>
 <div class="eyebrow">RACE <span>レース選択</span></div><div id="race" class="buttons" aria-label="レース番号"></div>
-<div class="eyebrow">UPDATE <span>自動更新</span></div><label class="grade-filter update-control"><span><input id="autoRefresh" type="checkbox" checked> 選択レースを自動更新<br><small>公式オッズ：1分間隔／展示・結果：2分間隔</small></span></label></aside><main class="dashboard"><section class="race-header"><div class="race-heading"><div><div class="eyebrow">SELECTED RACE <span>選択中のレース</span></div><h2 id="venueTitle"></h2></div><div id="phaseLabel" class="phase-label"><span id="phaseCaption" class="phase-caption"></span><strong id="phaseValue" class="phase-value"></strong><span id="phaseTime" class="phase-time"></span></div></div><div id="raceStatus" class="sub" role="status"></div><div id="refreshStatus" class="sub"></div>
+<div class="eyebrow">UPDATE <span>自動更新</span></div><label class="grade-filter update-control"><span><input id="autoRefresh" type="checkbox" checked> 選択レースを自動更新<br><small>公式オッズ：1分間隔／展示・結果：2分間隔</small></span></label><div id="mobileExtraHost"></div></aside><main class="dashboard"><section class="race-header"><div class="race-heading"><div><div class="eyebrow">SELECTED RACE <span>選択中のレース</span></div><h2 id="venueTitle"></h2></div><div id="phaseLabel" class="phase-label"><span id="phaseCaption" class="phase-caption"></span><strong id="phaseValue" class="phase-value"></strong><span id="phaseTime" class="phase-time"></span></div></div><div id="desktopExtraHost"><div id="raceExtraControls"><div id="raceStatus" class="sub" role="status"></div><div id="refreshStatus" class="sub"></div>
 <div id="raceLinks" class="bar"></div>
 <div id="mappingControls" hidden>
 <button id="refreshRace">選択レースのデータ更新</button>
@@ -67,7 +103,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;fo
 <p><label>一括入力 <input id="oddsBulk" placeholder="例：1.8,17.3,9.1,1.8,31.2,17.3"></label> <button id="fillOdds">反映</button></p><div id="oddsInputs" class="buttons"></div><button id="applyOdds">艇番換算</button>
 </details>
 <details id="manualCourse"><summary>スタート展示の艇番順を手動入力</summary><p><small>1～6コースの順で艇番を6個入力。展示進入は本番と異なる場合があります。</small></p><label>艇番順 <input id="courseInput" placeholder="例：1,3,2,4,5,6"></label> <button id="applyCourse">艇番換算</button></details>
-</div>
+</div></div></div>
 </section><section class="panel formation-panel" aria-label="艇番フォーメーション"><div class="panel-title"><h3>FORMATION</h3><span>艇番フォーメーション</span></div><div id="out"></div><p class="check-note"><small>チェック済みの買い目は青緑色、的中は赤系の網掛け。チェックはこのブラウザに保存されます。オッズ等で組番が変わった場合は別の買い目として扱います。</small></p><div id="checkStorageStatus" role="status" class="sub"></div></section><section class="panel" aria-label="研究成績概要"><div class="panel-title"><h3>PERFORMANCE</h3><span>過去の研究成績</span></div><div id="metricCards"></div></section><section id="resultSection" class="panel" aria-label="レース結果"><div class="panel-title"><h3>RESULT</h3><span>レース結果・払戻金</span></div><div id="resultStatus" role="status" class="sub"></div><div id="finishResults"></div><div id="payoutResults"></div></section><section class="panel" aria-label="単勝オッズ"><div class="panel-title"><h3>WIN ODDS</h3><span>単勝オッズ・人気</span></div><div id="oddsPanel"></div></section><section class="details-panel" aria-label="詳細研究情報">
 <details><summary>競艇場 × 券種 評価一覧（全24場の研究結果）</summary><p><small>開催場・評価フィルターとは別の研究全体表。開催中の会場はボタンから選択できます。</small></p><div id="matrix"></div></details>
 <details><summary>2026年研究成績</summary><div id="stats"></div></details>
@@ -145,10 +181,11 @@ function buildSchedule(data,date){
 }
 function candidateVenues(){return [...schedules.keys()].filter(v=>!$('onlyQualified').checked||rows(v).length>0).sort((a,b)=>a-b)}
 function resetMapping(){confirmedLoadedKey='';officialResult=null;officialResultPending=false;officialResultError='';selectionEpoch++;resultPending=false;resultError='';lastRefreshAt=null;officialPreview=null;previewError='';previewPending=false;raceGeneration++;manualOdds=null;manualMap=null;officialOdds=null;oddsError='';oddsPending=false;$('manual').open=false;$('courseInput').value='';$('oddsBulk').value='';for(const b of six)$('odds'+b).value=''}
-function selectVenue(v){if(venue!==v){venue=v;race=null;resetMapping()}render();refreshSelection()}
-function makeButtons(id,items,value,callback){$(id).replaceChildren();for(const [k,label] of items){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(value===k));b.onclick=()=>callback(k);$(id).append(b)}}
+function selectVenue(v){if(mobileMode()&&mobileBusy())return;mobileBeginSelection('close');if(venue!==v){venue=v;race=null;resetMapping()}render();refreshSelection()}
+function makeButtons(id,items,value,callback){$(id).replaceChildren();for(const [k,label] of items){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(value===k));b.disabled=mobileMode()&&mobileBusy();b.onclick=()=>{if(mobileMode()&&mobileBusy())return;callback(k)};$(id).append(b)}}
 function autoOdds(){if(venue&&race&&needsOdds()&&!currentMapping('v13').map&&!oddsPending&&!oddsError&&!manualOdds&&!officialOdds)tryOfficialOdds()}
-function setMode(m){mode=m;render();refreshSelection()}
+function setMode(m){if(mobileMode()&&mobileBusy())return;mode=m;render();refreshSelection()}
+function selectRace(r,keep=false){if(mobileMode()&&mobileBusy())return;if(!(schedules.get(venue)||[]).some(x=>x.rn===r))return;mobileBeginSelection(keep?'keep':'close');race=r;resetMapping();render();refreshSelection()}
 function buttons(){
  makeButtons('modes',modes,mode,setMode);
  const vlist=candidateVenues();if(!schedules.has(venue)){venue=vlist[0]??null;race=null;resetMapping()}
@@ -156,7 +193,7 @@ function buttons(){
  const rs=schedules.get(venue)||[];
  if(race!==null&&!rs.some(r=>r.rn===race)){race=null;resetMapping()}
  if(race===null&&rs.length){const t=Date.now();const upcoming=rs.filter(x=>x.closed&&Date.parse(x.closed.replace(' ','T')+'+09:00')>t);const available=rs.filter(x=>{const a=getRace(openData,venue,x.rn,day),p=getRace(turnData,venue,x.rn,day);return modeKeys().includes('course')&&!refundOrInvalid(a)&&!refundOrInvalid(p)&&(extractCourse(p?.result,venue,x.rn,day)||extractCourse(a?.result,venue,x.rn,day)||extractCourse(a?.preview,venue,x.rn,day))});race=(upcoming.find(x=>available.includes(x))||upcoming[0]||available.at(-1)||rs.at(-1)).rn;}
- makeButtons('race',rs.map(r=>[r.rn,r.rn+'R'+(r.closed?' '+r.closed.slice(11,16):'')]),race,r=>{race=r;resetMapping();render();refreshSelection()});
+ makeButtons('race',rs.map(r=>[r.rn,r.rn+'R'+(r.closed?' '+r.closed.slice(11,16):'')]),race,r=>selectRace(r));
 }
 function refundOrInvalid(r){const result=r?.result;if(!result)return false;const vals=six.map(b=>result.racers?.[b]?.place_number);
  if(!vals.some(x=>x!=null))return Array.isArray(result.refunds)&&result.refunds.length>0;
@@ -292,6 +329,79 @@ function saveBetCheck(key,checked){
 function betCheckCell(r,x,key){
  return key?'<input type="checkbox" class="bet-check" data-check-key="'+E(key)+'" aria-label="'+E(r.bet_label+' '+methodLabel(r.method)+' '+x.groups.map(g=>g.join(',')).join(' / ')+' をチェック')+'"'+(isBetChecked(key)?' checked':'')+'>':'—';
 }
+// Mobile navigation follows NAR RACE LAB V24; no new data-fetch route.
+const mobileMedia=window.matchMedia('(max-width:850px)');
+let mobileOpen=true,mobileSelectionIntent='',mobileAwaitStart=false,mobileNeedsReview=false;
+let mobileDayLoading=false,mobileDaySerial=0,mobileRefreshing=false,mobileRefreshSerial=0;
+function mobileMode(){return mobileMedia.matches}
+function mobileBusy(){return mobileDayLoading||mobileRefreshing||resultPending||previewPending||officialResultPending||oddsPending}
+function mobileSetOpen(open){
+ mobileOpen=!!open;
+ $('raceControls').parentElement.classList.toggle('mobile-menu-closed',!mobileOpen);
+ $('mobileToggle').setAttribute('aria-expanded',String(mobileOpen));
+ $('mobileToggleLabel').textContent=mobileOpen?'設定を閉じる':'設定';
+}
+function mobileBeginSelection(intent){
+ if(!mobileMode())return;
+ mobileSelectionIntent=intent;mobileAwaitStart=true;mobileNeedsReview=true;
+ $('mobileIssue').hidden=true;
+}
+function mobileTargets(){
+ if(!venue||!race||/スナップショット/.test(scheduleSource))return {prev:null,next:null};
+ const list=(schedules.get(venue)||[]).map(x=>x.rn).filter(Number.isInteger).sort((a,b)=>a-b);
+ const i=list.indexOf(race);return i<0?{prev:null,next:null}:{prev:list[i-1]??null,next:list[i+1]??null};
+}
+function mobileError(){
+ if(/開催情報を取得できません|日付が不正|API取得失敗/.test(scheduleSource))return scheduleSource;
+ if(!venue||!race)return '';
+ const phase=racePhase(),selected=resultForSelection();
+ const pendingResult=phase!=='result'&&/official_result_unavailable/.test(officialResultError);
+ const pendingPreview=phase==='before'&&/official_preview_unavailable/.test(previewError);
+ const pendingOdds=phase==='before'&&/official_odds_table_unavailable|公式オッズ不足/.test(oddsError);
+ if(resultError)return resultError;
+ if(officialResultError&&!pendingResult&&!selected)return officialResultError;
+ if(needsCourse()&&!currentMapping('course').map&&previewError&&!pendingPreview&&phase!=='result')return previewError;
+ if(needsOdds()&&!officialOdds&&!manualOdds&&oddsError&&!pendingOdds&&!(day<today()&&positiveOdds(six.map(b=>getRace(turnData,venue,race,day)?.odds?.win?.[b]))))return oddsError;
+ return '';
+}
+function mobileSync(){
+ const d=day||$('date').value||'',label=/^\d{4}-\d{2}-\d{2}$/.test(d)?d.slice(5).replace('-','/'):'開催日未選択';
+ $('mobileMeetingLabel').textContent=label+'　'+(venue?venues[venue-1]:'競艇場未選択');
+ const A=$('gradeA').checked,B=$('gradeB').checked;
+ $('mobileGradeLabel').textContent=A&&B?'評価A・B':A?'評価A':B?'評価B':'評価未選択';
+ $('mobileRaceNumber').textContent=race?race+'R':'— R';
+ const busy=mobileBusy(),t=mobileTargets();
+ $('mobilePrev').disabled=busy||t.prev===null;$('mobileNext').disabled=busy||t.next===null;
+ const isMobile=mobileMode();
+ const controls=['date','reload','gradeA','gradeB','onlyQualified','refreshRace','fillOdds','applyOdds','applyCourse'];
+ for(const id of controls){const el=$(id);if(isMobile&&busy){if(!el.disabled){el.disabled=true;el.dataset.mobileLocked='1'}}else if(el.dataset.mobileLocked==='1'){el.disabled=false;delete el.dataset.mobileLocked}}
+ for(const id of ['modes','meet','race'])for(const el of $(id).querySelectorAll('button'))el.disabled=isMobile&&busy;
+ if(!isMobile)return;
+ if(busy){mobileNeedsReview=true;return}
+ if(mobileAwaitStart||!mobileNeedsReview)return;
+ mobileNeedsReview=false;
+ const error=mobileError();
+ if(error){$('mobileIssue').textContent='取得エラー：'+error;$('mobileIssue').hidden=false;mobileSetOpen(true)}
+ else{
+  $('mobileIssue').hidden=true;
+  if(!venue||!race)mobileSetOpen(true);
+  else if(mobileSelectionIntent==='close')mobileSetOpen(false);
+ }
+ mobileSelectionIntent='';
+}
+function mobileNavigate(dir){if(!mobileMode()||mobileBusy())return;const target=mobileTargets()[dir];if(target!==null)selectRace(target,true)}
+function mobileMoveControls(){
+ const host=$(mobileMode()?'mobileExtraHost':'desktopExtraHost'),controls=$('raceExtraControls');
+ if(controls.parentElement!==host)host.appendChild(controls);
+ mobileSync();
+}
+function bindMobileNav(){
+ $('mobileToggle').onclick=()=>{mobileSetOpen(!mobileOpen);mobileSelectionIntent=''};
+ $('mobilePrev').onclick=()=>mobileNavigate('prev');
+ $('mobileNext').onclick=()=>mobileNavigate('next');
+ if(mobileMedia.addEventListener)mobileMedia.addEventListener('change',mobileMoveControls);else mobileMedia.addListener(mobileMoveControls);
+ mobileSetOpen(true);mobileMoveControls();
+}
 function render(){
  buttons();readConfirmed();
  $('venueTitle').textContent=venue?day+'｜'+venues[venue-1]+' '+(race?race+'R':'')+'｜'+modes.find(m=>m[0]===mode)[1]:'該当開催場なし／開催情報未取得';
@@ -312,6 +422,7 @@ function render(){
  $('matrix').innerHTML=tab(['競艇場',...bets.map(b=>b[1])],venues.map((v,i)=>'<tr class="'+(venue===i+1?'active':'')+'"><td>'+E(v)+'</td>'+bets.map(b=>{const rs=researchRows(i+1).filter(x=>x.bet===b[0]);const best=rs.some(x=>x.grade==='A')?'A':rs.some(x=>x.grade==='B')?'B':null;return '<td>'+(best?grade(best):'—')+'</td>'}).join('')+'</tr>'),'matrix');
  $('stats').innerHTML=rr.length?tab(['券種','評価','購入レース','的中率','通常回収率','修正回収率','95%下限'],rr.map(r=>tr([E(r.bet_label)+(combinedMode()?'<small class="method-label">'+E(methodLabel(r.method))+'</small>':''),grade(r.grade),n(r.metrics.wagered_races),fmt(r.metrics.hit_rate),fmt(r.metrics.roi),fmt(r.metrics.adjusted_roi),fmt(r.metrics.lower95)])),'stats-table'):'<p class="empty">該当なし</p>';
  if(modeKeys().includes('v13')){const pp=D.v14.details.filter(x=>x.stadium===venue&&gradeVisible(x.grade));if(pp.length)$('stats').innerHTML+='<h4>時期別安定性（Ver.1.4）</h4>'+tab(['券種','期間','修正回収率','95%下限','評価'],pp.flatMap(r=>r.periods.map(p=>tr([E(r.bet_label),E(p.start.slice(5)+'～'+p.end.slice(5)),fmt(p.metrics.adjusted_roi),fmt(p.metrics.lower95),E(p.metrics.grade)]))))}
+ mobileSync();
 }
 function closingTime(v=venue,rn=race){const closed=schedules.get(v)?.find(x=>x.rn===rn)?.closed;return typeof closed==='string'&&closed?Date.parse(closed.replace(' ','T')+(/(?:Z|[+-]\d\d:\d\d)$/.test(closed)?'':'+09:00')):NaN}
 function racePhase(){const sel=resultForSelection();if(sel&&bets.some(b=>Array.isArray(sel.result.payouts?.[b[0]])&&sel.result.payouts[b[0]].length))return 'result';const t=closingTime();return Number.isFinite(t)?(Date.now()<t?'before':'closed'):'unknown'}
@@ -351,6 +462,10 @@ async function refreshOfficialResult(epoch,v,rn,date){
  if(active()){officialResultPending=false;render();autoOdds()}
 }
 async function refreshSelection(passive=false){
+ const serial=++mobileRefreshSerial;mobileRefreshing=true;mobileAwaitStart=false;mobileSync();
+ try{return await refreshSelectionCore(passive)}finally{if(serial===mobileRefreshSerial){mobileRefreshing=false;mobileSync()}}
+}
+async function refreshSelectionCore(passive=false){
  if(!venue||!race||!day)return;
  const epoch=++selectionEpoch,v=venue,rn=race,date=day;
  const active=()=>epoch===selectionEpoch&&v===venue&&rn===race&&date===day;
@@ -380,6 +495,13 @@ async function refreshSelection(passive=false){
 }
 
 async function loadDay(keep=false){
+ if(mobileMode()&&mobileBusy())return;
+ const serial=++mobileDaySerial;mobileDayLoading=true;
+ if(mobileMode()){mobileSetOpen(true);mobileBeginSelection('close')}
+ mobileSync();
+ try{return await loadDayCore(keep)}finally{if(serial===mobileDaySerial){mobileDayLoading=false;mobileAwaitStart=false;mobileSync()}}
+}
+async function loadDayCore(keep=false){
  const date=$('date').value;const id=++generation;selectionEpoch++;
  const oldVenue=keep&&day===date?venue:null,oldRace=keep&&day===date?race:null;
  if(!keep||day!==date){venue=null;race=null;resetMapping()}
@@ -461,10 +583,11 @@ $('oddsInputs').innerHTML=six.map(b=>'<label>'+b+'号艇<input type="number" min
 $('fillOdds').onclick=()=>{const values=$('oddsBulk').value.trim().split(/[\s,、]+/).map(Number);if(!positiveOdds(values)){$('raceStatus').textContent='単勝オッズ6個を入力してください';return}for(const b of six)$('odds'+b).value=String(values[b-1]);$('applyOdds').onclick()};
 $('applyOdds').onclick=()=>{if(!venue||!race)return;const a=six.map(b=>Number($('odds'+b).value));if(!positiveOdds(a)){$('raceStatus').textContent='1.0以上の単勝オッズを6艇分入力してください';return}manualOdds=a;officialOdds=null;oddsError='';oddsPending=false;raceGeneration++;$('manual').open=false;render()};
 $('applyCourse').onclick=()=>{if(!venue||!race)return;const a=$('courseInput').value.trim().split(/[\s,、]+/).map(Number);const m=mapFromOrder(a);if(!m){$('raceStatus').textContent='1～6号艇を重複なしで入力してください';return}manualMap=m;render()};
-for(const id of ['gradeA','gradeB','onlyQualified'])$(id).onchange=()=>{render();refreshSelection()};
+for(const id of ['gradeA','gradeB','onlyQualified'])$(id).onchange=()=>{if(mobileMode()&&mobileBusy())return;render();refreshSelection()};
 $('date').value=today();$('date').max=today();$('date').onchange=()=>loadDay();$('reload').onclick=()=>loadDay();
-$('refreshRace').onclick=()=>{raceGeneration++;oddsError='';oddsPending=false;if(!officialOdds?.fixed)officialOdds=null;refreshSelection()};
-function shouldRefreshOdds(){return document.visibilityState==='visible'&&$('autoRefresh').checked&&!!venue&&!!race&&day===today()&&needsOdds()&&!oddsPending&&!manualOdds&&!officialOdds?.fixed&&racePhase()!=='result'&&!/official_http_(403|429)/.test(oddsError)}
+$('refreshRace').onclick=()=>{if(mobileMode()&&mobileBusy())return;raceGeneration++;oddsError='';oddsPending=false;if(!officialOdds?.fixed)officialOdds=null;refreshSelection()};
+function shouldRefreshOdds(){return (!mobileMode()||!mobileBusy())&&document.visibilityState==='visible'&&$('autoRefresh').checked&&!!venue&&!!race&&day===today()&&needsOdds()&&!oddsPending&&!manualOdds&&!officialOdds?.fixed&&racePhase()!=='result'&&!/official_http_(403|429)/.test(oddsError)}
+bindMobileNav();
 loadDay();
 // Local display only: no additional network requests.
 setInterval(updateCountdown,1000);
@@ -472,5 +595,5 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // One request per minute for the selected race only; no concurrent requests or periodic direct-fetch fallback.
 setInterval(()=>{if(shouldRefreshOdds())tryOfficialOdds(true)},60000);
 // Only refresh the selected race while this page is visible. Stop after complete result and real-course data.
-setInterval(()=>{if(document.visibilityState!=='visible'||!$('autoRefresh').checked||!venue||!race||day!==today()||resultPending||previewPending||officialResultPending)return;if(racePhase()==='result'&&resultComplete(officialResult)&&(!needsOdds()||officialOdds?.fixed||manualOdds))return;refreshSelection(true)},120000);
+setInterval(()=>{if(document.visibilityState!=='visible'||!$('autoRefresh').checked||!venue||!race||day!==today()||resultPending||previewPending||officialResultPending||(mobileMode()&&mobileBusy()))return;if(racePhase()==='result'&&resultComplete(officialResult)&&(!needsOdds()||officialOdds?.fixed||manualOdds))return;refreshSelection(true)},120000);
 </script></body></html>
