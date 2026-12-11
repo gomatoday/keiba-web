@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NAR RACE LAB | Version 27</title>
+<title>NAR RACE LAB | Version 28</title>
 <style>
 :root{--fg:#1d2433;--sub:#5b6474;--line:#d9dee7;--bg:#f6f7f9;--card:#fff;--acc:#2456c9;--bad:#b3261e;--ok:#1d7a3a;--hi:#fff4d6}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--fg);background:var(--bg);font-size:15px;line-height:1.55}
@@ -117,7 +117,16 @@ table{max-width:100%;white-space:normal;table-layout:fixed}th{position:static}td
  .mobile-odds-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;margin:0;padding:7px 12px;border:1px solid var(--accent);border-radius:7px;background:var(--selected);color:var(--accent);font-size:13px;font-weight:650}
  .mobile-odds-toolbar button:disabled{opacity:.42;cursor:default}
 }
-</style></head><body class="nar-lab"><main><header class="site-header"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18M6 17v-6l4-3 1-5 3 3 4 3 2 5-4 1-3-3-3 2v3Z"/></svg></div><div><h1>NAR RACE <span>LAB</span></h1><div class="brand-sub">RACE ANALYTICS / 南関競馬フォーメーション表</div></div></div><div class="release">VERSION 27<small>2025 RESEARCH</small></div></header><div id="overview">2025年第一群｜南関4場・全9券種・既存166区分＋新馬戦専用12区分｜研究Ver.3.1</div><div class="notice">確定人気で事後最適化した参考表示。独立検証は未実施。締切前の人気は確定人気と異なる場合があります。結果はブラウザ内で取得・照合し、GitHubには保存しません。</div><div class="workspace"><div class="mobile-race-nav" aria-label="スマートフォン用レース操作"><div class="mobile-top"><div class="mobile-context"><span id="mobileMeetingLabel">開催日・競馬場</span><small id="mobileGradeLabel">評価A</small></div><button type="button" id="mobileToggle" aria-expanded="true" aria-controls="raceControls"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span id="mobileToggleLabel">設定を閉じる</span></button></div><div class="mobile-race-switch"><button type="button" id="mobilePrev" disabled>‹ 前R</button><strong id="mobileRaceNumber" aria-live="polite">— R</strong><button type="button" id="mobileNext" disabled>次R ›</button></div><p id="mobileIssue" role="status" hidden></p></div><aside class="sidebar" id="raceControls" aria-label="レース選択"><div class="eyebrow">SOURCE <span>公式データ取得元</span></div><select id="sourceMode" aria-label="公式データ取得元" style="width:100%"><option value="nar" selected>地方競馬情報サイト（復旧用）</option><option value="nankan">南関公式（従来）</option></select><p class="note">南関公式でアクセス拒否を確認したため、別の公式提供元を初期設定にしています。</p><div class="eyebrow">SESSION <span>開催情報</span></div><div class="row"><label for="meetDate">開催日</label><input id="meetDate" type="date"><button id="meetLoad">開催を検索</button></div><div class="eyebrow">VENUE <span>競馬場</span></div><div id="meetList"></div><div class="eyebrow">GRADE <span>評価フィルター</span></div><div id="labGrade" class="grade-filter" role="group" aria-label="評価で絞り込み"><label><input type="checkbox" data-grade-filter="A" checked>評価A</label><label><input type="checkbox" data-grade-filter="B">評価B</label></div><div class="eyebrow">RACE <span>レース選択</span></div><div id="raceList"></div><p id="meetStatus" role="status"></p><details><summary>URLで直接指定（予備）</summary><input id="directUrl" type="url" style="width:100%;font:inherit" placeholder="https://www.nankankeiba.com/uma_shosai/…"><button id="directRun">取得して表示</button></details><p id="selectedRace" class="note" aria-live="polite">レース未選択</p><div class="eyebrow">UPDATE <span>データ更新</span></div><div class="update-buttons"><button id="refreshOdds" disabled>オッズを再取得</button><button id="refreshResult" disabled>結果を再取得</button></div><p id="resultStatus" class="note" role="status"></p><details><summary>取得データの検証</summary><p id="verifyStatus" class="note">未取得</p><p class="note">同じ取得データを再解析し、人気順位・枠・全券種の組番を照合します。従来版との実機比較ではありません。</p></details><p id="directStatus" role="status">初期化待ち</p><p id="transportStatus" class="note" role="status">通信経路：未取得</p><p class="note">直接通信に失敗した場合は公式公開データ専用中継を使用します。取得失敗時は最新データを推測しません。</p></aside><div class="dashboard"><div class="mobile-odds-toolbar"><button type="button" id="mobileRefreshOdds" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a8 8 0 0 1 13-4l2 2M4 17l2 2a8 8 0 0 0 13-4"/></svg><span id="mobileRefreshOddsLabel">オッズを再取得</span></button></div><div id="out"></div><div class="details-panel"><details><summary>研究仕様・制約</summary><p class="note">最大払戻1レース分を0円にした成績で的中率10%以上・修正回収率100%以上。Aは95%下限100%以上、Bは券種別設定払戻率以上。単勝・複勝は頭数の20%以下（切り捨て）、馬連・馬単・ワイド・枠連・枠単10点以下、三連複・三連単20点以下。A優先、同ランク内は回収率最大。</p><p class="note">通常設定は6〜16頭。競走名に「新馬」を含むレースでは南関4場統合・頭数別の新馬戦専用設定のみを使用（5〜9頭で12区分、125レースから探索）。通常設定は新馬戦を除いて再学習したものではありません。単勝オッズ昇順（同値は馬番順）。枠人気は各枠の最上位人気馬で決定し、発売不可の組合せは除外。2025年探索成績であり将来の収益を保証しません。</p></details><details><summary>保存済みデータ</summary><p class="note">過去にGitHubへ保存したデータは従来版で閲覧できます。</p><a href="./v50_market_form.html">従来版を開く</a></details></div></div></div><footer class="site-footer"><a href="jra_market_form.html">中央競馬</a>　<a href="boatrace_market_form.html">競艇</a>　<a href="https://www.nankankeiba.com/">南関公式</a></footer></main><script>window.addEventListener("error",function(e){document.getElementById("directStatus").textContent="JavaScriptエラー: "+e.message;});window.addEventListener("unhandledrejection",function(e){document.getElementById("directStatus").textContent="処理エラー: "+String(e.reason);});</script><script>
+/* V28: exact ticket quotes without expanding the formation columns. */
+.ticket-quotes{margin:5px 0 0;text-align:left;font-size:11px}
+.ticket-quotes summary{color:var(--accent);cursor:pointer;font-weight:600}
+.ticket-quote-list{display:grid;gap:3px;margin:5px 0}
+.ticket-quote-row{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 4px;background:var(--panel2);border-radius:4px;min-width:0}
+.ticket-quote-combo{display:flex;align-items:center;gap:2px;flex-wrap:wrap;min-width:0}
+.ticket-quote-value{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:12px;color:var(--fg)}
+.ticket-sep{color:var(--muted)}
+@media(max-width:480px){.ticket-quote-row{flex-wrap:wrap}.ticket-quote-value{margin-left:auto;font-size:11px}.ticket-quote-combo .horse-chip{min-width:17px;height:20px;font-size:11px;padding:0 1px}}
+</style></head><body class="nar-lab"><main><header class="site-header"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18M6 17v-6l4-3 1-5 3 3 4 3 2 5-4 1-3-3-3 2v3Z"/></svg></div><div><h1>NAR RACE <span>LAB</span></h1><div class="brand-sub">RACE ANALYTICS / 南関競馬フォーメーション表</div></div></div><div class="release">VERSION 28<small>2025 RESEARCH</small></div></header><div id="overview">2025年第一群｜南関4場・全9券種・既存166区分＋新馬戦専用12区分｜研究Ver.3.1</div><div class="notice">確定人気で事後最適化した参考表示。独立検証は未実施。締切前の人気は確定人気と異なる場合があります。結果はブラウザ内で取得・照合し、GitHubには保存しません。</div><div class="workspace"><div class="mobile-race-nav" aria-label="スマートフォン用レース操作"><div class="mobile-top"><div class="mobile-context"><span id="mobileMeetingLabel">開催日・競馬場</span><small id="mobileGradeLabel">評価A</small></div><button type="button" id="mobileToggle" aria-expanded="true" aria-controls="raceControls"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span id="mobileToggleLabel">設定を閉じる</span></button></div><div class="mobile-race-switch"><button type="button" id="mobilePrev" disabled>‹ 前R</button><strong id="mobileRaceNumber" aria-live="polite">— R</strong><button type="button" id="mobileNext" disabled>次R ›</button></div><p id="mobileIssue" role="status" hidden></p></div><aside class="sidebar" id="raceControls" aria-label="レース選択"><div class="eyebrow">SOURCE <span>公式データ取得元</span></div><select id="sourceMode" aria-label="公式データ取得元" style="width:100%"><option value="nar" selected>地方競馬情報サイト（復旧用）</option><option value="nankan">南関公式（従来）</option></select><p class="note">南関公式でアクセス拒否を確認したため、別の公式提供元を初期設定にしています。</p><div class="eyebrow">SESSION <span>開催情報</span></div><div class="row"><label for="meetDate">開催日</label><input id="meetDate" type="date"><button id="meetLoad">開催を検索</button></div><div class="eyebrow">VENUE <span>競馬場</span></div><div id="meetList"></div><div class="eyebrow">GRADE <span>評価フィルター</span></div><div id="labGrade" class="grade-filter" role="group" aria-label="評価で絞り込み"><label><input type="checkbox" data-grade-filter="A" checked>評価A</label><label><input type="checkbox" data-grade-filter="B">評価B</label></div><div class="eyebrow">RACE <span>レース選択</span></div><div id="raceList"></div><p id="meetStatus" role="status"></p><details><summary>URLで直接指定（予備）</summary><input id="directUrl" type="url" style="width:100%;font:inherit" placeholder="https://www.nankankeiba.com/uma_shosai/…"><button id="directRun">取得して表示</button></details><p id="selectedRace" class="note" aria-live="polite">レース未選択</p><div class="eyebrow">UPDATE <span>データ更新</span></div><div class="update-buttons"><button id="refreshOdds" disabled>オッズを再取得</button><button id="refreshResult" disabled>結果を再取得</button></div><p id="resultStatus" class="note" role="status"></p><details><summary>取得データの検証</summary><p id="verifyStatus" class="note">未取得</p><p class="note">同じ取得データを再解析し、人気順位・枠・全券種の組番を照合します。従来版との実機比較ではありません。</p></details><p id="directStatus" role="status">初期化待ち</p><p id="transportStatus" class="note" role="status">通信経路：未取得</p><p class="note">直接通信に失敗した場合は公式公開データ専用中継を使用します。取得失敗時は最新データを推測しません。</p></aside><div class="dashboard"><div class="mobile-odds-toolbar"><button type="button" id="mobileRefreshOdds" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a8 8 0 0 1 13-4l2 2M4 17l2 2a8 8 0 0 0 13-4"/></svg><span id="mobileRefreshOddsLabel">オッズを再取得</span></button></div><div id="out"></div><div class="details-panel"><details><summary>研究仕様・制約</summary><p class="note">最大払戻1レース分を0円にした成績で的中率10%以上・修正回収率100%以上。Aは95%下限100%以上、Bは券種別設定払戻率以上。単勝・複勝は頭数の20%以下（切り捨て）、馬連・馬単・ワイド・枠連・枠単10点以下、三連複・三連単20点以下。A優先、同ランク内は回収率最大。</p><p class="note">通常設定は6〜16頭。競走名に「新馬」を含むレースでは南関4場統合・頭数別の新馬戦専用設定のみを使用（5〜9頭で12区分、125レースから探索）。通常設定は新馬戦を除いて再学習したものではありません。単勝オッズ昇順（同値は馬番順）。枠人気は各枠の最上位人気馬で決定し、発売不可の組合せは除外。2025年探索成績であり将来の収益を保証しません。</p></details><details><summary>保存済みデータ</summary><p class="note">過去にGitHubへ保存したデータは従来版で閲覧できます。</p><a href="./v50_market_form.html">従来版を開く</a></details></div></div></div><footer class="site-footer"><a href="jra_market_form.html">中央競馬</a>　<a href="boatrace_market_form.html">競艇</a>　<a href="https://www.nankankeiba.com/">南関公式</a></footer></main><script>window.addEventListener("error",function(e){document.getElementById("directStatus").textContent="JavaScriptエラー: "+e.message;});window.addEventListener("unhandledrejection",function(e){document.getElementById("directStatus").textContent="処理エラー: "+String(e.reason);});</script><script>
 const LT = (function(){
 /* learn_core: v50_learn_table.html（learn-table-1, SHA-256 3a794b60366891a4…）の69〜79行と96〜350行をそのまま切り出したもの */
 const norm = s => (s || "").replace(/[\s　]+/g, " ").trim();
@@ -546,7 +555,118 @@ function formationHtml(tickets,frameMap,isFrame){
   if(!groups.length)return "-";
   return '<div class="exact-formation aligned-formation">'+groups.map(cols=>[0,1,2].map(i=>(i?'<span class="formation-arrow" aria-hidden="true">'+(i<cols.length?'→':'')+'</span>':'')+'<span class="formation-numbers" data-position="'+(i+1)+'"'+(i<cols.length?'':' aria-hidden="true"')+'>'+(i<cols.length?cols[i].map(v=>frameChip(v,isFrame?v:frameMap[v])).join(''):'')+'</span>').join('')).join('')+'</div>';
 }
-function popFormHtml(P,odds,rid,W,title){let h='';if(!odds)return h+'<p class="bad">oddsJS がありません。</p>';const F=forms(P,W,rid,title);if(!F.length)return h+'<p class="bad">競馬場または人気順位を確認できません。</p>';const R=frameRanks(P,W);h+='<p class="note">'+escH(F[0].venue)+'・'+F[0].heads+'頭立て｜研究Ver.3.1・独立検証前</p><p class="scope-note">'+researchLabel(F[0].scope)+'</p>';if(F[0].scope==='debut')h+='<p class="note">新馬戦125レースの探索設定。該当候補なしの場合は通常設定に戻しません。少数標本・独立検証前。</p>';if(F[0].scope==='unknown')h+='<p class="warn">競走名を取得できないため買い目を表示しません。</p>';if(!R.valid)h+='<p class="warn">枠番号が不足しているため枠券種を表示しません。</p>';else h+='<p class="note">枠人気 → 実枠番号：'+R.order.map((w,i)=>(i+1)+'→'+w+'枠').join(' ／ ')+'</p>';h+='<table class="formation"><colgroup><col class="col-check"><col class="col-kind"><col class="col-rank"><col class="col-nums"><col class="col-points"></colgroup><thead><tr><th class="check"></th><th class="kind">券種</th><th class="rank">評価</th><th class="nums">買い目</th><th class="points">点数</th></tr></thead><tbody>';for(const f of F){const t=formationHtml(f.T,W,f.frame);h+='<tr data-grade="'+(f.T.length&&f.d?f.d.tier:'')+'"><td><input type="checkbox" aria-label="'+f.kind+'を購入" data-buy="'+f.kind+'" data-scope="'+f.scope+'" '+(f.T.length?(bought(rid,f.kind,f.scope)?'checked':''):'disabled')+'></td><td class="kind">'+f.kind+'</td><td class="rank '+(f.d?'rank-'+f.d.tier.toLowerCase():'')+'">'+(f.d?f.d.tier:'-')+'</td><td class="nums">'+t+'</td><td>'+(f.T.length||"-")+'</td></tr>';}return h+'</tbody></table><p class="note grade-empty" hidden>選択した評価の買い目はありません。</p><p class="note">各フォーメーション行の組み合わせを合算した点数です。馬単・枠単・三連単は矢印の順に着順指定。馬連・枠連・ワイド・三連複は着順不問。枠連・枠単の数字は実枠番号。単勝人気の最上位馬で枠人気を決定し、同枠2頭未満のゾロ目は除外します。点数は現在の購入可能な組み合わせ数です。</p>';}
+
+// BEGIN TICKET_ODDS_V28 — read-only official per-ticket quotes; research selections remain unchanged.
+const TICKET_PAGE={wakuren:"waku",wakutan:"waku",umaren:"umaren",umatan:"umatan",wide:"wide",sanrenpuku:"sanrenpuku",sanrentan:"sanrentan"};
+const TICKET_LABEL={wakuren:"枠連複",wakutan:"枠連単",umaren:"馬連複",umatan:"馬連単",wide:"ワイド",sanrenpuku:"三連複",sanrentan:"三連単"};
+function ticketQuote(raw,range=false){
+ const t=narCompact(raw).replace(/[～〜－−]/g,"-");
+ const m=t.match(range?/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/:/^(\d+(?:\.\d+)?)$/);
+ if(!m)return null;
+ const low=Number(m[1]),high=range?Number(m[2]):low;
+ if(!Number.isFinite(low)||!Number.isFinite(high)||low<1||high<low)return null;
+ return {low,high};
+}
+function ticketStamp(h){
+ const t=narText(h),fixed=/最終|確定/.test(t),time=t.match(/(?:[01]?\d|2[0-3]):[0-5]\d/)?.[0];
+ return fixed?"最終":time?time+" 現在":"";
+}
+function ticketKey(kind,raw){
+ const t=narCompact(raw).replace(/[－−→=]/g,"-"),a=t.split("-");
+ const n=["tan","fuku"].includes(kind)?1:kind.startsWith("sanren")?3:2;
+ if(a.length!==n||a.some(x=>!/^\d{1,2}$/.test(x)))return null;
+ const nums=a.map(Number),frame=kind.startsWith("waku");
+ if(nums.some(x=>x<1||x>(frame?8:18))||!frame&&new Set(nums).size!==nums.length)return null;
+ return ckey(kind,nums.join("-"));
+}
+function ticketPut(map,kind,key,raw){
+ const k=ticketKey(kind,key),v=ticketQuote(raw,kind==="wide"||kind==="fuku");
+ if(!k||!v)return;
+ if(Object.hasOwn(map,k)&&JSON.stringify(map[k])!==JSON.stringify(v))throw Error("組番オッズ重複不一致");
+ map[k]=v;
+}
+function narTicketPage(doc,m,page){
+ if(!narRaceHeader(doc,m))throw Error("組番オッズのレース照合失敗");
+ const kinds=page==="waku"?["wakuren","wakutan"]:[page],out={};
+ let current="";
+ for(const el of doc.querySelectorAll("h4.odd_title,table")){
+  if(el.tagName==="H4"){
+   current=kinds.find(k=>narCompact(el).startsWith(TICKET_LABEL[k]+"オッズ"))||"";
+   if(current){const stamp=ticketStamp(el);if(!stamp)throw Error("組番オッズ更新時刻不明");out[current]={map:{},stamp};}
+   continue;
+  }
+  if(!current||!out[current])continue;
+  const map=out[current].map;
+  if(page==="waku"){
+   const h=el.querySelector("tr th"),a=narCompact(h);
+   if(!h||!/^odd_post[1-8]$/.test(h.className.trim())||!/^[1-8]$/.test(a))continue;
+   for(const tr of el.querySelectorAll("tr")){const c=[...tr.children].filter(x=>x.tagName==="TD");if(c.length!==2)continue;ticketPut(map,current,a+"-"+narText(c[0]),narText(c[1]));}
+  }else if(el.classList.contains("odd_ranking_table")){
+   const header=narCompact(el.querySelector("tr"));if(!header.includes("組合せ")||!header.includes("オッズ"))continue;
+   for(const tr of el.querySelectorAll("tr")){const c=[...tr.children].filter(x=>x.tagName==="TD");if(c.length<2)continue;ticketPut(map,current,narText(c[0]),narText(c[1]));}
+  }
+ }
+ return out;
+}
+function narSingleTickets(doc,m){
+ if(!narRaceHeader(doc,m))return {};
+ const table=[...doc.querySelectorAll("table.odd_popular_table_02")].find(t=>narText(t.querySelector("tr")).includes("単勝オッズ"));
+ const h=[...doc.querySelectorAll("h4.odd_title")].find(x=>/単勝.*複勝.*オッズ/.test(narText(x))),stamp=ticketStamp(h);
+ if(!table||!stamp)return {};
+ const out={tan:{map:{},stamp},fuku:{map:{},stamp}};
+ for(const tr of table.querySelectorAll("tr")){
+  let c=[...tr.children].filter(x=>x.tagName==="TD");if(!c.length)continue;
+  if(/^odd_post[1-8]$/.test(c[0].className.trim()))c=c.slice(1);
+  if(c.length<5||/取消|除外/.test(narText(c.at(-1))))continue;
+  const no=narText(c[0]);ticketPut(out.tan.map,"tan",no,narText(c[2]));
+  ticketPut(out.fuku.map,"fuku",no,narCompact(c[3]).replace(/[-－−～〜]$/,"")+"-"+narCompact(c[4]));
+ }
+ return out;
+}
+async function collectTicketOdds(J,rid,m=null,singleDoc=null){
+ const F=forms(J.pops,J.frames,rid,J.info.r_title_raw).filter(f=>f.T.length),out={};
+ if(!F.length)return out;
+ const needed=new Set(F.map(f=>f.code));
+ // Preserve the displayed win quote; never derive an odds value from payouts.
+ if(needed.has("tan"))out.tan={map:Object.fromEntries(Object.entries(J.odds.winOdds||{}).flatMap(([k,v])=>{const q=ticketQuote(v);return q?[[k,q]]:[];})),stamp:J.odds.update||"時刻不明",source:J.source==="nar"?"NAR":"南関公式"};
+ if(!m){
+  // The original provider may be selected; compare official race identity and active horse/frame data before using supplementary quotes.
+  const day=rid.slice(0,8),venue=rid.slice(8,10),race=Number(rid.slice(-2));
+  try{
+   m=narList(await narDoc("list",day,venue),{day,venue}).find(r=>r.race===race);
+   if(!m)throw Error("NAR開催一覧に対象なし");
+   singleDoc=await narDoc("odds",day,venue,race);
+   m=await narResolveTitle(singleDoc,m);
+   const d=narOdds(singleDoc,m);
+   if(!d||narCompact(m.title)!==narCompact(J.info.r_title_raw)||Object.keys(d.frames).sort().join(",")!==Object.keys(J.frames).sort().join(",")||Object.keys(d.frames).some(n=>+d.frames[n]!==+J.frames[n]))throw Error("別取得元の競走名・出走馬・枠が一致しません");
+  }catch(e){for(const k of needed)if(k!=="tan")out[k]={map:{},error:"補足NAR照合不可："+e.message};return out;}
+ }
+ if(singleDoc){
+  try{const single=narSingleTickets(singleDoc,m);for(const k of ["tan","fuku"])if(needed.has(k)&&single[k]&&(k!=="tan"||J.source==="nar"))out[k]={...single[k],source:"NAR"};}catch(e){if(needed.has("fuku"))out.fuku={map:{},error:e.message};}
+ }
+ const pages=[...new Set([...needed].map(k=>TICKET_PAGE[k]).filter(Boolean))];
+ // At most two concurrent official requests; one page per required type, frame types share a page.
+ for(let i=0;i<pages.length;i+=2)await Promise.all(pages.slice(i,i+2).map(async page=>{
+  const codes=[...needed].filter(k=>TICKET_PAGE[k]===page);
+  try{const doc=await narDoc(page,m.day,m.venue,m.race),r=narTicketPage(doc,m,page);for(const k of codes)out[k]=r[k]?{...r[k],source:"NAR"}:{map:{},error:"公式オッズ未掲載"};}
+  catch(e){for(const k of codes)out[k]={map:{},error:e.message};}
+ }));
+ for(const k of needed)if(!out[k])out[k]={map:{},error:"公式オッズ未掲載"};
+ return out;
+}
+function ticketOddsHtml(f,quotes,W){
+ if(!f.T.length)return "";
+ const q=quotes?.[f.code],count=f.T.filter(t=>q?.map?.[ticketKey(f.code,t)]).length;
+ const fmt=x=>Number(x).toLocaleString("ja-JP",{minimumFractionDigits:1,maximumFractionDigits:1});
+ const rows=f.T.map(t=>{
+  const v=q?.map?.[ticketKey(f.code,t)],nums=t.split("-").map(Number);
+  return '<div class="ticket-quote-row"><span class="ticket-quote-combo">'+nums.map(n=>frameChip(n,f.frame?n:W[n])).join('<span class="ticket-sep">'+(f.ordered?'→':'-')+'</span>')+'</span><span class="ticket-quote-value">'+(v?(v.low===v.high?fmt(v.low):fmt(v.low)+"–"+fmt(v.high))+"倍":"—")+'</span></div>';
+ }).join("");
+ return '<details class="ticket-quotes"><summary>個別オッズ '+count+'/'+f.T.length+'点</summary><div class="ticket-quote-list">'+rows+'</div><p class="note">'+escH(q?.error||((q?.source||"公式")+" "+(q?.stamp||"未取得")))+'</p></details>';
+}
+// END TICKET_ODDS_V28
+
+function popFormHtml(P,odds,rid,W,title,quotes){let h='';if(!odds)return h+'<p class="bad">oddsJS がありません。</p>';const F=forms(P,W,rid,title);if(!F.length)return h+'<p class="bad">競馬場または人気順位を確認できません。</p>';const R=frameRanks(P,W);h+='<p class="note">'+escH(F[0].venue)+'・'+F[0].heads+'頭立て｜研究Ver.3.1・独立検証前</p><p class="scope-note">'+researchLabel(F[0].scope)+'</p>';if(F[0].scope==='debut')h+='<p class="note">新馬戦125レースの探索設定。該当候補なしの場合は通常設定に戻しません。少数標本・独立検証前。</p>';if(F[0].scope==='unknown')h+='<p class="warn">競走名を取得できないため買い目を表示しません。</p>';if(!R.valid)h+='<p class="warn">枠番号が不足しているため枠券種を表示しません。</p>';else h+='<p class="note">枠人気 → 実枠番号：'+R.order.map((w,i)=>(i+1)+'→'+w+'枠').join(' ／ ')+'</p>';h+='<table class="formation"><colgroup><col class="col-check"><col class="col-kind"><col class="col-rank"><col class="col-nums"><col class="col-points"></colgroup><thead><tr><th class="check"></th><th class="kind">券種</th><th class="rank">評価</th><th class="nums">買い目</th><th class="points">点数</th></tr></thead><tbody>';for(const f of F){const t=formationHtml(f.T,W,f.frame)+ticketOddsHtml(f,quotes,W);h+='<tr data-grade="'+(f.T.length&&f.d?f.d.tier:'')+'"><td><input type="checkbox" aria-label="'+f.kind+'を購入" data-buy="'+f.kind+'" data-scope="'+f.scope+'" '+(f.T.length?(bought(rid,f.kind,f.scope)?'checked':''):'disabled')+'></td><td class="kind">'+f.kind+'</td><td class="rank '+(f.d?'rank-'+f.d.tier.toLowerCase():'')+'">'+(f.d?f.d.tier:'-')+'</td><td class="nums">'+t+'</td><td>'+(f.T.length||"-")+'</td></tr>';}return h+'</tbody></table><p class="note grade-empty" hidden>選択した評価の買い目はありません。</p><p class="note">各フォーメーション行の組み合わせを合算した点数です。馬単・枠単・三連単は矢印の順に着順指定。馬連・枠連・ワイド・三連複は着順不問。枠連・枠単の数字は実枠番号。単勝人気の最上位馬で枠人気を決定し、同枠2頭未満のゾロ目は除外します。点数は現在の購入可能な組み合わせ数です。</p>';}
 function readOdds(t,rows){const b=t.match(/var\s+odds_tan\s*=\s*\{([\s\S]*?)\};/);if(!b)throw Error("odds_tan を読めません");const M=new Map();for(const m of b[1].matchAll(/"(\d+)"\s*:\s*\[\s*"([^"]*)"\s*,\s*(true|false)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]/g))M.set(+m[1],{valid:m[3]==="true",odds:+m[2]});const active=rows.filter(r=>r.h_scratched!=="1"&&r.h_num);if(active.some(r=>!M.has(+r.h_num)))throw Error("出走表の馬のオッズが不足");const valid=active.filter(r=>M.get(+r.h_num).valid);if(valid.some(r=>!Number.isFinite(M.get(+r.h_num).odds)||M.get(+r.h_num).odds<=0))throw Error("有効馬のオッズが不正");valid.sort((a,b)=>M.get(+a.h_num).odds-M.get(+b.h_num).odds||+a.h_num-+b.h_num);return {pops:Object.fromEntries(valid.map((r,i)=>[r.h_num,i+1])),winOdds:Object.fromEntries(valid.map(r=>[r.h_num,M.get(+r.h_num).odds])),status:(t.match(/var\s+odds_status\s*=\s*"([^"]*)"/)||[])[1]||"",update:(t.match(/var\s+update_time\s*=\s*"([^"]*)"/)||[])[1]||""};}
 const PKIND = { "単勝": "tan", "複勝": "fuku", "枠複": "wakuren", "普通馬複": "umaren", "枠単": "wakutan", "馬単": "umatan", "ワイド": "wide", "三連複": "sanrenpuku", "三連単": "sanrentan" };
 const K2P = { "単勝": "tan", "複勝": "fuku", "枠連": "wakuren", "枠単": "wakutan", "馬連": "umaren", "馬単": "umatan", "ワイド": "wide", "三連複": "sanrenpuku", "三連単": "sanrentan" };
@@ -610,7 +730,7 @@ function resultHtml(J,rid){
 }
 function narOddsHtml(J){return '<div class="odds-grid">'+Object.entries(J.pops).sort((a,b)=>a[1]-b[1]).map(([no,p])=>'<div class="odd">'+frameChip(no,J.frames[no])+'<strong>'+escH(J.odds.winOdds?.[no]??"—")+'</strong><small>'+p+'番人気</small></div>').join("")+'</div>';}
 function narMetrics(F){return F.filter(f=>f.d&&f.T.length).map(f=>metricSet(f.kind,f.d.tier,f.d.n,f.d.hit,f.d.roi,f.d.low)).join("")+'<p class="note lab-metric-empty" hidden>選択した評価の研究成績はありません。</p>';}
-function raceHtml(J,rid){const I=J.info,F=forms(J.pops,J.frames,rid,I.r_title_raw),completed=!!(J.result&&!J.result.error&&J.result.pays?.length),closed=J.odds.status==="2";return '<div class="race-block"><div class="race-header"><div class="race-heading"><div><div class="eyebrow">SELECTED RACE <span>選択中のレース</span></div><h2>'+escH((I.r_venue||"")+" "+I.r_rno+"R　"+I.r_surface+I.r_dist+"m・"+Object.keys(J.pops).length+"頭")+'</h2><p class="note">'+escH((J.source==="nar"?"NAR "+rid.slice(0,8)+" "+V[rid.slice(8,10)]+" "+I.r_rno+"R":rid)+"　発走 "+I.r_post_time+"　"+I.r_title_raw)+'</p></div>'+phaseHtml(rid.slice(0,8),cutoffInfo(I.r_post_time,J.cutoff,"SPAT4").time,completed,closed,cutoffInfo(I.r_post_time,J.cutoff,"SPAT4").source)+'</div><p class="note">'+(J.source==="nar"?"NAR公式：":"oddsJS: ")+"更新 "+escH(J.odds.update)+'（状態 '+escH(J.odds.status)+'）</p></div><div class="panel"><div class="panel-title"><h3>FORMATION</h3><span>買い目フォーメーション</span></div>'+popFormHtml(J.pops,J.odds,rid,J.frames,I.r_title_raw)+'</div><div class="panel"><div class="panel-title"><h3>PERFORMANCE</h3><span>研究成績</span></div>'+narMetrics(F)+'</div><div class="panel"><div class="panel-title"><h3>RESULT</h3><span>レース結果・払戻金</span></div>'+(resultHtml(J,rid)||'<p class="note">結果未取得</p>')+'</div><div class="panel"><div class="panel-title"><h3>WIN ODDS</h3><span>単勝オッズ・人気</span></div>'+narOddsHtml(J)+'</div><div class="details-panel">'+(F.length?g1StatsHtml(F):"")+'</div></div>';}
+function raceHtml(J,rid){const I=J.info,F=forms(J.pops,J.frames,rid,I.r_title_raw),completed=!!(J.result&&!J.result.error&&J.result.pays?.length),closed=J.odds.status==="2";return '<div class="race-block"><div class="race-header"><div class="race-heading"><div><div class="eyebrow">SELECTED RACE <span>選択中のレース</span></div><h2>'+escH((I.r_venue||"")+" "+I.r_rno+"R　"+I.r_surface+I.r_dist+"m・"+Object.keys(J.pops).length+"頭")+'</h2><p class="note">'+escH((J.source==="nar"?"NAR "+rid.slice(0,8)+" "+V[rid.slice(8,10)]+" "+I.r_rno+"R":rid)+"　発走 "+I.r_post_time+"　"+I.r_title_raw)+'</p></div>'+phaseHtml(rid.slice(0,8),cutoffInfo(I.r_post_time,J.cutoff,"SPAT4").time,completed,closed,cutoffInfo(I.r_post_time,J.cutoff,"SPAT4").source)+'</div><p class="note">'+(J.source==="nar"?"NAR公式：":"oddsJS: ")+"更新 "+escH(J.odds.update)+'（状態 '+escH(J.odds.status)+'）</p></div><div class="panel"><div class="panel-title"><h3>FORMATION</h3><span>買い目フォーメーション</span></div>'+popFormHtml(J.pops,J.odds,rid,J.frames,I.r_title_raw,J.ticketOdds)+'</div><div class="panel"><div class="panel-title"><h3>PERFORMANCE</h3><span>研究成績</span></div>'+narMetrics(F)+'</div><div class="panel"><div class="panel-title"><h3>RESULT</h3><span>レース結果・払戻金</span></div>'+(resultHtml(J,rid)||'<p class="note">結果未取得</p>')+'</div><div class="panel"><div class="panel-title"><h3>WIN ODDS</h3><span>単勝オッズ・人気</span></div>'+narOddsHtml(J)+'</div><div class="details-panel">'+(F.length?g1StatsHtml(F):"")+'</div></div>';}
 async function runWith(raceFiles,oddsFiles,resFiles=[]){$("out").innerHTML="";RES.length=0;for(const f of raceFiles){const rid=(f.name.match(/\d{16}/)||[])[0];const sec=document.createElement("section");$("out").appendChild(sec);try{if(!rid)throw Error("レースIDなし");const t=await decodeCard(f),cardDoc=new DOMParser().parseFromString(t,"text/html"),cr=LT.cardRows(rid,t,cardDoc);if(!cr.rows.length)throw Error(cr.prob.join("；"));const o=oddsFiles.filter(x=>x.name.includes(rid)).sort((a,b)=>a.name.localeCompare(b.name)).pop();if(!o)throw Error("oddsJS なし");const od=readOdds(await decodeCard(o),cr.rows);const frames=frameData(cr.rows,od.pops);const J={info:cr.rows[0],odds:od,pops:od.pops,frames,cutoff:publishedCutoff(cardDoc.body?.textContent||"","SPAT4")};const rf=resFiles.filter(x=>x.name.includes(rid)).sort((a,b)=>a.name.localeCompare(b.name)).pop();if(rf){try{J.result=parseRes(new DOMParser().parseFromString(await decodeCard(rf),"text/html"));J.result.file=rf.name;}catch(e){J.result={file:rf.name,error:String(e)};}}sec.innerHTML=raceHtml(J,rid);bindBought(sec,rid);RES.push([rid,J]);}catch(e){sec.innerHTML='<p class="bad">'+escH((rid||f.name)+": "+e)+'</p>';}}}
 const jstDay = () => new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"}).replace(/-/g,"");
 const NANKAN_RELAY="https://nankan-data-proxy.gomagomatoday.workers.dev/page";
@@ -641,7 +761,8 @@ async function directGet(path){
   catch(e2){const detail=e.message+" ／ "+e2.message+" ／ "+path;transportStatus("取得失敗："+detail);throw Error(detail);}
  }
 }
-$("directStatus").textContent="準備完了：レースを選択してください";$("directRun").onclick=async()=>{const b=$("directRun"),st=$("directStatus");if(b.disabled)return;mobileBeginSelection();narSelected=null;$("sourceMode").value="nankan";setBusy(true);$("verifyStatus").textContent="検証中";$("resultStatus").textContent="";RES.length=0;$("out").textContent="";try{const m=$("directUrl").value.trim().match(/^https:\/\/www\.nankankeiba\.com\/uma_shosai\/(\d{16})\.do$/);if(!m)throw Error("出走表URLを確認してください");const rid=m[1];$("selectedRace").textContent=rid.slice(0,4)+"/"+rid.slice(4,6)+"/"+rid.slice(6,8)+" "+(venueNames[rid.slice(8,10)]||"")+" "+Number(rid.slice(-2))+"R";st.textContent="出走表取得中";const cb=await directGet("/uma_shosai/"+rid+".do");const cf=new File([cb],"card_"+rid+".txt");const t=await decodeCard(cf);if(!t.includes(rid))throw Error("出走表のレースID不一致");const cr=LT.cardRows(rid,t,new DOMParser().parseFromString(t,"text/html"));if(!cr.rows.length)throw Error("出走表解析失敗");st.textContent="オッズ取得中";const ob=await directGet("/oddsJS/"+rid+".do");const of=new File([ob],"oddspre_"+rid+".txt");const od=readOdds(await decodeCard(of),cr.rows);if(!Object.keys(od.pops).length)throw Error("有効なオッズがありません");await runWith([cf],[of]);if(!RES.length)throw Error("買い目解析失敗");const [actualRid,actual]=RES[0];const frames=frameData(cr.rows,od.pops);const expected=forms(od.pops,frames,rid,cr.rows[0].r_title_raw),rendered=forms(actual.pops,actual.frames,rid,actual.info.r_title_raw);if(actualRid!==rid||JSON.stringify(od.pops)!==JSON.stringify(actual.pops)||JSON.stringify(frames)!==JSON.stringify(actual.frames)||JSON.stringify(expected)!==JSON.stringify(rendered))throw Error("再解析結果が一致しません");$("verifyStatus").textContent="再解析一致：人気 "+Object.keys(od.pops).length+"頭／券種 "+rendered.length+"／更新 "+(od.update||"不明");st.textContent="取得・解析完了。"+(od.status==="2"?"確定オッズ（締切前の再現ではありません）":od.status==="1"?"締切前状態":"状態不明")+"／更新 "+(od.update||"不明")+"。";await loadDirectResult();}catch(e){$("out").textContent="";$("verifyStatus").textContent="検証未完了："+String(e);st.textContent=String(e);}finally{setBusy(false);}};
+$("directStatus").textContent="準備完了：レースを選択してください";$("directRun").onclick=async()=>{const b=$("directRun"),st=$("directStatus");if(b.disabled)return;mobileBeginSelection();narSelected=null;$("sourceMode").value="nankan";setBusy(true);$("verifyStatus").textContent="検証中";$("resultStatus").textContent="";RES.length=0;$("out").textContent="";try{const m=$("directUrl").value.trim().match(/^https:\/\/www\.nankankeiba\.com\/uma_shosai\/(\d{16})\.do$/);if(!m)throw Error("出走表URLを確認してください");const rid=m[1];$("selectedRace").textContent=rid.slice(0,4)+"/"+rid.slice(4,6)+"/"+rid.slice(6,8)+" "+(venueNames[rid.slice(8,10)]||"")+" "+Number(rid.slice(-2))+"R";st.textContent="出走表取得中";const cb=await directGet("/uma_shosai/"+rid+".do");const cf=new File([cb],"card_"+rid+".txt");const t=await decodeCard(cf);if(!t.includes(rid))throw Error("出走表のレースID不一致");const cr=LT.cardRows(rid,t,new DOMParser().parseFromString(t,"text/html"));if(!cr.rows.length)throw Error("出走表解析失敗");st.textContent="オッズ取得中";const ob=await directGet("/oddsJS/"+rid+".do");const of=new File([ob],"oddspre_"+rid+".txt");const od=readOdds(await decodeCard(of),cr.rows);if(!Object.keys(od.pops).length)throw Error("有効なオッズがありません");await runWith([cf],[of]);if(!RES.length)throw Error("買い目解析失敗");const [actualRid,actual]=RES[0];const frames=frameData(cr.rows,od.pops);const expected=forms(od.pops,frames,rid,cr.rows[0].r_title_raw),rendered=forms(actual.pops,actual.frames,rid,actual.info.r_title_raw);if(actualRid!==rid||JSON.stringify(od.pops)!==JSON.stringify(actual.pops)||JSON.stringify(frames)!==JSON.stringify(actual.frames)||JSON.stringify(expected)!==JSON.stringify(rendered))throw Error("再解析結果が一致しません");$("verifyStatus").textContent="再解析一致：人気 "+Object.keys(od.pops).length+"頭／券種 "+rendered.length+"／更新 "+(od.update||"不明");st.textContent="買い目別オッズ取得中";try{actual.ticketOdds=await collectTicketOdds(actual,rid);const sec=$("out").querySelector("section");if(sec){sec.innerHTML=raceHtml(actual,rid);bindBought(sec,rid);}}catch(e){}
+ st.textContent="取得・解析完了。"+(od.status==="2"?"確定オッズ（締切前の再現ではありません）":od.status==="1"?"締切前状態":"状態不明")+"／更新 "+(od.update||"不明")+"。";await loadDirectResult();}catch(e){$("out").textContent="";$("verifyStatus").textContent="検証未完了："+String(e);st.textContent=String(e);}finally{setBusy(false);}};
 
 $("meetDate").value=jstDay().replace(/^(\d{4})(\d{2})(\d{2})$/,"$1-$2-$3");
 const venueNames={"18":"浦和","19":"船橋","20":"大井","21":"川崎"};
@@ -809,13 +930,14 @@ async function loadNarRace(m){
  let fresh=narList(await narDoc("list",m.day,m.venue),m).find(x=>x.race===m.race);if(!fresh)throw Error("対象レースが開催一覧にありません");m=fresh;narSelected=m;
  const start=Date.parse(m.day.slice(0,4)+"-"+m.day.slice(4,6)+"-"+m.day.slice(6,8)+"T"+m.post+":00+09:00");
  const past=Number.isFinite(start)&&Date.now()>=start;
- st.textContent="単勝オッズ取得中";let data=null,result=null,oddsError="";
- try{const doc=await narDoc("odds",m.day,m.venue,m.race);m=await narResolveTitle(doc,m);narSelected=m;data=narOdds(doc,m);}catch(e){oddsError=e.message;}
+ st.textContent="単勝オッズ取得中";let data=null,result=null,oddsError="",singleDoc=null;
+ try{const doc=await narDoc("odds",m.day,m.venue,m.race);m=await narResolveTitle(doc,m);narSelected=m;data=narOdds(doc,m);if(data)singleDoc=doc;}catch(e){oddsError=e.message;}
  if(past){try{const doc=await narDoc("result",m.day,m.venue,m.race);if(!data){m=await narResolveTitle(doc,m);narSelected=m;}result=narResult(doc,m);}catch(e){$("resultStatus").textContent="結果未確認："+e.message;}}
  if(!data&&result)data={post:m.post,pops:result.pops,frames:result.frames,odds:{winOdds:result.winOdds,status:"2",update:"公式確定人気（単勝オッズ未掲載の場合は—）"}};
  if(!data)throw Error("有効な単勝オッズ・確定人気を取得できません"+(oddsError?" ／ "+oddsError:""));
  if(result&&JSON.stringify(Object.keys(data.pops).sort())!==JSON.stringify(Object.keys(result.pops).sort()))throw Error("オッズと確定出走馬が不一致。買い目照合を停止しました。");
  const rid=narId(m),J={source:"nar",info:{r_venue:V[m.venue],r_rno:m.race,r_surface:"ダート",r_dist:m.dist,r_post_time:data.post||m.post,r_title_raw:m.title},odds:data.odds,pops:data.pops,frames:data.frames,cutoff:"",result};
+ st.textContent="買い目別オッズ取得中";try{J.ticketOdds=await collectTicketOdds(J,rid,m,singleDoc);}catch(e){J.ticketOdds={};}
  const sec=document.createElement("section");$("out").appendChild(sec);sec.innerHTML=raceHtml(J,rid);bindBought(sec,rid);RES.push([rid,J]);
  $("verifyStatus").textContent="NAR日付・開催場・競走番号・競走名・頭数・馬番・枠番確認済み／人気 "+Object.keys(J.pops).length+"頭"+(m.listTitle?"／開催一覧の省略名を出馬表の正式名称で確認済み":"");
  st.textContent="取得・解析完了（地方競馬情報サイト）";
