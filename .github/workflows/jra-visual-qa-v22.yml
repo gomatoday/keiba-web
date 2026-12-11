@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6ccfb36ac491cfeabeacc5c1bf6c608075067194
+          ref: 899a33973dfd1020a38c7e038566a7cd99e2e936
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -37,7 +37,7 @@ jobs:
             await page.route('https://jra-data-proxy.gomagomatoday.workers.dev/**', route=>route.abort());
             await page.goto(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE,'jra_market_form.html')).href);
             await page.waitForFunction(()=>!busy);
-            assert.match(await page.title(), /Version 24/);
+            assert.match(await page.title(), /Version 26/);
             const selected=await page.evaluate(()=>{
               let best=null;
               for(const [v,ns] of Object.entries(DATA.patterns))for(const [n,ks] of Object.entries(ns)){
@@ -112,13 +112,75 @@ jobs:
             const clock=await page.evaluate(()=>phaseState('20261206','15:40',false,false,Date.parse('2026-12-06T15:35:28+09:00')).value);
             assert.equal(clock,'04:32');
             assert.deepEqual(errors,[]);
+            await page.setViewportSize({width:390,height:844});
+            await page.evaluate(()=>{
+              const template=current;const snapshot={horses:horses.slice(),payouts:payouts.slice(),finishes:finishes.slice()};
+              const day=raceIdentity(template.card).slice(-8),prefix=raceIdentity(template.card).slice(0,10);
+              races=[1,3,8].map(i=>({...template,card:{...template.card,cname:'pw01dde01'+prefix+String(i).padStart(2,'0')+day+'/AB'},label:i+'R テスト'}));
+              raceButtons();mobileAttemptId='';mobileSetOpen(true);mobileSync();
+              window.qaCalls=0;window.qaFailure='';window.qaDelay=0;
+              loadAuto=async r=>{window.qaCalls++;if(window.qaDelay)await new Promise(resolve=>setTimeout(resolve,window.qaDelay));if(window.qaFailure)throw Error(window.qaFailure);current=r;horses=snapshot.horses.slice();payouts=snapshot.payouts.slice();finishes=snapshot.finishes.slice();render();};
+            });
+            assert.equal(await page.locator('#raceControls').isVisible(),true);
+            await page.locator('#race button').first().click();
+            await page.waitForFunction(()=>!busy);
+            assert.equal(await page.locator('#raceControls').isVisible(),false);
+            assert.equal(await page.locator('#mobileRaceNumber').textContent(),'1R');
+            assert.equal(await page.locator('#mobilePrev').isDisabled(),true);
+            assert.equal(await page.locator('#mobileNext').isDisabled(),false);
+            const initialCalls=await page.evaluate(()=>window.qaCalls);
+            await page.locator('#mobileToggle').click();
+            assert.equal(await page.locator('#raceControls').isVisible(),true);
+            await page.locator('#labGrade input[data-grade-filter="A"]').uncheck();
+            assert.equal(await page.locator('#mobileGradeLabel').textContent(),'評価B');
+            await page.locator('#labGrade input[data-grade-filter="A"]').check();
+            await page.locator('#mobileToggle').click();
+            assert.equal(await page.evaluate(()=>window.qaCalls),initialCalls);
+            await page.evaluate(()=>window.qaDelay=600);
+            await page.locator('#mobileNext').click();
+            assert.equal(await page.locator('#mobileNext').isDisabled(),true);
+            assert.equal(await page.locator('#mobilePrev').isDisabled(),true);
+            await page.evaluate(()=>mobileNavigate('next'));
+            await page.waitForFunction(()=>!busy);
+            assert.equal(await page.evaluate(()=>window.qaCalls),initialCalls+1);
+            assert.equal(await page.locator('#mobileRaceNumber').textContent(),'3R');
+            assert.equal(await page.locator('#raceControls').isVisible(),false);
+            await page.evaluate(()=>{window.qaDelay=0;window.qaFailure='オッズ未発表'});
+            await page.locator('#mobileNext').click();
+            await page.waitForFunction(()=>!busy);
+            assert.equal(await page.locator('#mobileRaceNumber').textContent(),'8R');
+            assert.equal(await page.locator('#mobileNext').isDisabled(),true);
+            assert.equal(await page.locator('#raceControls').isVisible(),false);
+            assert.equal(await page.locator('#mobileIssue').getAttribute('data-state'),'pending');
+            await page.evaluate(()=>window.qaFailure='HTTP 502');
+            await page.locator('#mobilePrev').click();
+            await page.waitForFunction(()=>!busy);
+            assert.equal(await page.locator('#raceControls').isVisible(),true);
+            assert.equal(await page.locator('#mobileIssue').getAttribute('data-state'),'error');
+            await page.evaluate(()=>window.qaFailure='');
+            await page.locator('#mobilePrev').click();
+            await page.waitForFunction(()=>!busy);
+            assert.equal(await page.locator('#raceControls').isVisible(),true);
+            await page.locator('#mobileToggle').click();
+            assert.equal(await page.locator('#raceControls').isVisible(),false);
+            for(const width of [320,375,390,768,850,851,1024,1440]){
+              await page.setViewportSize({width,height:844});
+              const v=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,sidebar:getComputedStyle($('raceControls')).display,nav:getComputedStyle(document.querySelector('.mobile-race-nav')).display,sticky:getComputedStyle($('raceControls')).position}));
+              console.log('MOBILE_VIEWPORT',JSON.stringify(v));
+              assert.ok(v.scroll<=v.width+1);
+              assert.equal(v.sidebar==='none',width<=850);
+              assert.equal(v.nav==='none',width>850);
+              if(width>850)assert.equal(v.sticky,'sticky');
+            }
+            assert.deepEqual(errors,[]);
+            console.log('MOBILE_NAV_QA_PASS');
             console.log('LOCAL_BROWSER_QA_PASS');
             const live=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
             const liveErrors=[];live.on('pageerror',e=>liveErrors.push(String(e)));
-            const response=await live.goto('https://gomatoday.github.io/keiba-web/jra_market_form.html?v=24',{waitUntil:'domcontentloaded',timeout:30000});
+            const response=await live.goto('https://gomatoday.github.io/keiba-web/jra_market_form.html?v=26',{waitUntil:'domcontentloaded',timeout:30000});
             assert.ok(response&&response.ok(),'public HTTP status');
-            assert.match(await live.title(),/Version 24/);
-            assert.ok(await live.evaluate(()=>[...document.querySelectorAll('style')].some(x=>x.textContent.includes('Version 24: shared starting positions'))),'public final revision');
+            assert.match(await live.title(),/Version 26/);
+            assert.ok(await live.evaluate(()=>[...document.querySelectorAll('style')].some(x=>x.textContent.includes('JRA mobile controls only'))),'public final revision');
             await live.waitForFunction(()=>!busy,{},{timeout:30000}).catch(()=>{});
             console.log('PUBLIC',JSON.stringify({http:response.status(),title:await live.title(),status:await live.locator('#status').textContent(),venueButtons:await live.locator('#meet button').count(),raceButtons:await live.locator('#race button').count(),pageErrors:liveErrors}));
             assert.deepEqual(liveErrors,[]);
