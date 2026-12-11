@@ -1,4 +1,4 @@
-name: Verify NAR mobile navigation and menu state
+name: Verify NAR mobile odds refresh
 on:
   push:
     branches: [main]
@@ -34,8 +34,9 @@ jobs:
           const timers=[];
           // Use the real application code with startup and timer disabled; live fetches go through deployed worker.
           const safe=main.replace('bindLabSidebar();bindMobileNav();setInterval(updateLabClock,1000);chooseSource(true);','bindLabSidebar();bindMobileNav();');
-          let failList=false;
+          let failList=false,listCalls=0;
           const wrapFetch=(url,opts={})=>{
+            if(new URL(url).searchParams.get('type')==='list')listCalls++;
             if(failList&&new URL(url).searchParams.get('type')==='list')return Promise.resolve(new Response('{"error":"test_network_failure"}',{status:503,headers:{'Content-Type':'application/json'}}));
             return fetch(url,{...opts,headers:{...opts.headers,Origin:'https://gomatoday.github.io'}});
           };
@@ -106,6 +107,28 @@ jobs:
           app.mobileSetOpen(false);
           app.mobileNavigate('prev');await waitForRace(1);assert(closed());
           console.log('MOBILE_QUICK_MENU_STATE_PASS: closed/open preserved, error notice, no stale data, navigation after failure');
+          // A permanent mobile button outside settings invokes the same refresh handler.
+          assert(!el('raceControls').contains(el('mobileRefreshOdds')));
+          assert(el('mobileRefreshOdds').parentElement.parentElement.classList.contains('dashboard'));
+          assert(html.includes('.sidebar #refreshOdds{display:none}')&&html.includes('.mobile-odds-toolbar{display:none}'));
+          assert(!el('mobileRefreshOdds').disabled);
+          let calls=listCalls;
+          el('mobileRefreshOdds').click();
+          assert(app.getBusy()&&el('mobileRefreshOdds').disabled);
+          assert.equal(el('mobileRefreshOddsLabel').textContent,'オッズ取得中…');
+          el('mobileRefreshOdds').onclick(); // handler itself also guards repeated clicks
+          await waitForRace(1);
+          assert.equal(listCalls,calls+1);
+          assert(closed()&&app.RES.length===1&&!el('mobileRefreshOdds').disabled);
+          assert.equal(el('mobileRefreshOddsLabel').textContent,'オッズを再取得');
+          failList=true;el('mobileRefreshOdds').click();await waitForRace(1);
+          assert(closed()&&!el('mobileIssue').hidden&&app.RES.length===0);
+          assert(!el('mobileRefreshOdds').disabled,'retry available');
+          failList=false;el('mobileRefreshOdds').click();await waitForRace(1);
+          assert(closed()&&el('mobileIssue').hidden&&app.RES.length===1);
+          app.mobileSetOpen(true);el('mobileRefreshOdds').click();await waitForRace(1);assert(!closed());
+          app.mobileSetOpen(false);
+          console.log('MOBILE_ODDS_REFRESH_PASS: outside settings, same handler, loading lock, retry, preserves open/closed');
           // Retain v25 title identity regression using synthetic headings and the archived official race.
           const heading=await app.narDoc('card',day,venue,1);
           assert(app.narOfficialHeader(heading,m));
@@ -116,7 +139,7 @@ jobs:
           assert.equal(verified.title,m.title);
           console.log('NAR_TITLE_REGRESSION_PASS');
           let published=false;
-          for(let i=0;i<12;i++){const response=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=26&verify='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(18000)});const pub=await response.text();if(response.ok&&pub.includes('VERSION 26')&&pub.includes('mobileQuickNavigation')){published=true;break;}await new Promise(r=>setTimeout(r,3000));}
-          assert(published,'Pages version 26 not available');
-          console.log('PUBLISHED_V26_PASS');
+          for(let i=0;i<12;i++){const response=await fetch('https://gomatoday.github.io/keiba-web/v50_market_form_direct.html?v=27&verify='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(18000)});const pub=await response.text();if(response.ok&&pub.includes('VERSION 27')&&pub.includes('id="mobileRefreshOdds"')){published=true;break;}await new Promise(r=>setTimeout(r,3000));}
+          assert(published,'Pages version 27 not available');
+          console.log('PUBLISHED_V27_PASS');
           NODE
