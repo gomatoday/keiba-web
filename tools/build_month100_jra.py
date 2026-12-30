@@ -16,7 +16,7 @@ for row in rows:
     out[key] = {"tickets": tickets, "tier": "100", "n": r["レース数"], "points": r["点数"], "hit": round(r["的中率"] * 100, 4),
                 "roi": round(r["回収率(再計算後)"] * 100, 4), "lo": round(r["95%下限(再計算後)"] * 100, 4)}
 with open("jra_month100.js", "w", encoding="utf-8") as f:
-    f.write("// 中山・東京・阪神・中京 1986-2026 開催月別の評価100（tools/build_month100_jra.py で生成。手で直さない）\n")
+    f.write("// 中山・東京・阪神・中京 1986-2026 平地のみ 開催月別の評価100（tools/build_month100_jra.py で生成。手で直さない）\n")
     f.write("// キーは 会場|開催月|頭数|券種。買い目は単勝人気順位（枠連も馬の人気順位で、その馬の枠を買う）。\n")
     f.write("const JRA_MONTH100=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print(len(out), "max roi", max(v["roi"] for v in out.values()))
