@@ -82,7 +82,7 @@ jobs:
           assert(el('mobilePrev').disabled&&!el('mobileNext').disabled);
           assert(el('mobileMeetingLabel').textContent.includes('船橋'));
           el('mobileToggle').onclick();assert(!closed());el('mobileToggle').onclick();assert(closed());
-          app.gradeFilter.B=true;app.mobileSync();assert.equal(el('mobileGradeLabel').textContent,'評価A・B');app.gradeFilter.B=false;app.mobileSync();
+          app.gradeFilter.B=true;app.mobileSync();assert.equal(el('mobileGradeLabel').textContent,'評価A・B・100');app.gradeFilter.B=false;app.mobileSync();
           // Exercise existing race-selection buttons, not an alternate fetch implementation.
           const waitForRace=async(n)=>{for(let i=0;i<100;i++){if(!app.getBusy()&&el('mobileRaceNumber').textContent===n+'R')return;await new Promise(r=>setTimeout(r,200));}throw Error('navigation failed: '+el('directStatus').textContent);};
           app.mobileNavigate('next');await waitForRace(2);assert(closed());assert(!el('mobilePrev').disabled);assert(!el('mobileNext').disabled);
