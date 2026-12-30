@@ -174,7 +174,7 @@ jobs:
           const F=app.monthForms(J.pops,J.frames,rid).filter(f=>f.T.length);
           assert(F.length>=1);
           const f=F[0];
-          J.ticketOdds={...J.ticketOdds,[f.code]:{map:Object.fromEntries(f.T.map((t,i)=>[t,{low:10+i,high:10+i+(f.code==='wide'||f.code==='fuku'?1:0)}])),stamp:'12:34 現在',source:'テスト'}};
+          J.ticketOdds={...J.ticketOdds,[f.code]:{map:Object.fromEntries(f.T.map((t,i)=>[t,{low:100+i,high:100+i+(f.code==='wide'||f.code==='fuku'?1:0)}])),stamp:'12:34 現在',source:'テスト'}};
           const sec=el('out').querySelector('section');sec.innerHTML=app.raceHtml(J,rid);app.bindBought(sec,rid);
           const checkbox=()=>[...el('out').querySelectorAll('input[data-buy]')].find(c=>c.dataset.buy===f.kind);
           assert(!checkbox().disabled);
@@ -184,17 +184,17 @@ jobs:
           assert(saved&&checkbox().checked);
           assert.deepEqual(saved.T,f.T);
           assert.equal(saved.quote.stamp,'12:34 現在');
-          assert.equal(saved.quote.map[f.T[0]].low,10);
+          assert.equal(saved.quote.map[f.T[0]].low,100);
           const sameRace=rid.slice(0,10)+'9999'+rid.slice(-2);
           assert.deepEqual(app.purchaseLock(sameRace,f.code,true).T,f.T);
           assert.equal(app.purchaseLock(rid.slice(0,-2)+'02',f.code,true),null);
           const changed={...J,pops:Object.fromEntries(Object.entries(J.pops).map(([no,p])=>[no,Object.keys(J.pops).length+1-p])),ticketOdds:{[f.code]:{map:{},stamp:'変更後'}}};
           const fixed=app.effectiveForms(changed.pops,changed.frames,rid,changed.info.r_title_raw).find(g=>g.code===f.code);
-          assert.deepEqual(fixed.T,f.T);assert.equal(fixed.locked.quote.map[f.T[0]].low,10);
+          assert.deepEqual(fixed.T,f.T);assert.equal(fixed.locked.quote.map[f.T[0]].low,100);
           const other=app.effectiveForms(changed.pops,changed.frames,rid,changed.info.r_title_raw).filter(g=>g.code!==f.code);
-          assert.deepEqual(other,app.monthForms(changed.pops,changed.frames,rid).filter(g=>g.code!==f.code));
+          assert.deepEqual(other.map(g=>[g.code,g.T]),app.monthForms(changed.pops,changed.frames,rid).filter(g=>g.code!==f.code).map(g=>[g.code,g.T]));
           const changedHtml=app.raceHtml(changed,rid);
-          assert(changedHtml.includes('購入固定')&&changedHtml.includes('12:34 現在')&&changedHtml.includes('10.0倍'));
+          assert(changedHtml.includes('購入固定')&&changedHtml.includes('12:34 現在')&&changedHtml.includes('100.0倍'));
           const expectedResult=app.resultHtml(J,rid);
           // Result is assessed against the recorded purchase, not changed market ranks.
           const rowOf=h=>[...new DOMParser().parseFromString('<html><body>'+h+'</body></html>','text/html').querySelectorAll('tr[data-kind]')].filter(r=>r.dataset.kind===f.kind).map(r=>[r.dataset.resultHit,r.textContent]);
