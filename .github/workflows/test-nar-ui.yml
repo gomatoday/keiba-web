@@ -30,7 +30,7 @@ jobs:
           const main=scripts.find(s=>s.includes('BEGIN NAR_SOURCE_V1'));
           const doc=new DOMParser().parseFromString(html,'text/html');
           // Linkedom does not implement the browser's HTMLInputElement.checked IDL property.
-          const inputProto=Object.getPrototypeOf(doc.querySelector('input[type=checkbox]'));
+          const inputProto=Object.getPrototypeOf(doc.createElement('input'));
           if(!('checked' in inputProto))Object.defineProperty(inputProto,'checked',{configurable:true,get(){return this.hasAttribute('checked');},set(v){this.toggleAttribute('checked',!!v);}});
           const storage=new Map();
           const localStorage={getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k),get length(){return storage.size;},key:i=>[...storage.keys()][i]};
